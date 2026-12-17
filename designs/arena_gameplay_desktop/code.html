@@ -1,0 +1,247 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SyncPrep — Arena Gameplay (Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'acid-yellow': '#E8F158',
+        'acid-yellow-soft': '#F4F98B',
+        'on-acid-yellow': '#141517',
+        'matte-black': '#141517',
+        'on-matte-black': '#FFFFFF',
+        'olive-dark-start': '#1C1E17',
+        'olive-dark-end': '#2B2E1E',
+        'canvas-bg': '#F5F6F8',
+        'card-surface': '#FFFFFF',
+        'on-card-surface': '#141517',
+        'text-secondary': '#666A73',
+        'dark-muted': '#A1A5AE',
+        'neutral-subtle': '#EBEDF0',
+        'outline-subtle': '#E2E4E9',
+        'sync-green': '#22C55E',
+        'sync-green-tint': '#DCFCE7',
+        'on-sync-green-tint': '#166534',
+        'error-red': '#EF4444',
+        'error-tint': '#FEE2E2',
+        'on-error-tint': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'metric': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'metric-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'metric-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-canvas-bg text-on-card-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full p-2xl flex flex-col justify-between gap-2xl max-w-[1160px] mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Gameplay HUD Bar -->
+    <header class="flex items-center justify-between gap-xl">
+      <div class="flex items-center gap-lg flex-1">
+        <a href="#home" aria-label="Exit Arena" class="w-11 h-11 rounded-full bg-card-surface border border-outline-subtle text-on-card-surface flex items-center justify-center hover:bg-neutral-subtle transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-title-lg">close</span>
+        </a>
+
+        <div class="flex-1 max-w-lg flex flex-col gap-xs">
+          <div class="flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">TOEIC Part 2 • Listening &amp; Response</span>
+            <span data-design-text-token="label-md" class="font-metric text-label-md text-on-card-surface tabular-nums">Question 4 / 10</span>
+          </div>
+          <div class="w-full h-3 rounded-full bg-card-surface border border-outline-subtle overflow-hidden">
+            <div class="h-full w-[40%] rounded-full bg-acid-yellow"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-md">
+        <span role="status" class="inline-flex items-center gap-xs px-lg py-sm rounded-full bg-card-surface border border-outline-subtle font-metric text-label-lg tabular-nums">
+          <span class="w-2 h-2 rounded-full bg-sync-green"></span>
+          <span>04:12</span>
+        </span>
+        <span class="inline-flex items-center gap-xs px-lg py-sm rounded-full bg-card-surface border border-outline-subtle font-metric text-label-lg tabular-nums">
+          <span class="material-symbols-outlined text-error-red text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">favorite</span>
+          <span>3</span>
+        </span>
+        <span class="inline-flex items-center gap-xs px-lg py-sm rounded-full bg-matte-black text-acid-yellow font-label text-label-lg tabular-nums">
+          <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">local_fire_department</span>
+          <span>3x Combo</span>
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="flex flex-col gap-xl my-auto">
+      <!-- Dark Matte-Black Question Card with Interactive Audio Waveform Player -->
+      <section class="bg-matte-black text-on-matte-black rounded-2xl p-3xl shadow-[0_12px_32px_rgba(20,21,23,0.08)] flex flex-col gap-2xl">
+        <div class="flex items-center justify-between gap-md">
+          <span class="px-md py-xs rounded-full bg-white/10 font-label text-label-md text-acid-yellow">Audio Question • Play Once</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-dark-muted">Synced to Mobile</span>
+        </div>
+
+        <!-- Audio Waveform Player -->
+        <div class="bg-white/5 border border-white/10 rounded-xl p-xl flex items-center gap-xl">
+          <button type="button" id="play-audio-btn" onclick="toggleAudioPlay()" aria-label="Play audio track" class="w-14 h-14 rounded-full bg-acid-yellow text-on-acid-yellow flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(232,241,88,0.4)] hover:bg-acid-yellow-soft transition-colors duration-state-change">
+            <span id="play-audio-icon" class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+          </button>
+
+          <!-- Waveform Bars -->
+          <div class="flex-1 flex items-center gap-xs h-10" aria-label="Audio waveform">
+            <span class="w-1.5 h-4 rounded-full bg-acid-yellow"></span>
+            <span class="w-1.5 h-7 rounded-full bg-acid-yellow"></span>
+            <span class="w-1.5 h-9 rounded-full bg-acid-yellow"></span>
+            <span class="w-1.5 h-5 rounded-full bg-acid-yellow"></span>
+            <span class="w-1.5 h-10 rounded-full bg-acid-yellow"></span>
+            <span class="w-1.5 h-6 rounded-full bg-acid-yellow"></span>
+            <span class="w-1.5 h-8 rounded-full bg-acid-yellow"></span>
+            <span class="w-1.5 h-4 rounded-full bg-white/25"></span>
+            <span class="w-1.5 h-7 rounded-full bg-white/25"></span>
+            <span class="w-1.5 h-9 rounded-full bg-white/25"></span>
+            <span class="w-1.5 h-5 rounded-full bg-white/25"></span>
+            <span class="w-1.5 h-6 rounded-full bg-white/25"></span>
+            <span class="w-1.5 h-4 rounded-full bg-white/25"></span>
+            <span class="w-1.5 h-8 rounded-full bg-white/25"></span>
+            <span class="w-1.5 h-5 rounded-full bg-white/25"></span>
+            <span class="w-1.5 h-3 rounded-full bg-white/25"></span>
+          </div>
+
+          <span class="font-metric text-body-sm text-dark-muted tabular-nums">0:04 / 0:11</span>
+          <button type="button" class="px-md py-xs rounded-full bg-white/10 text-on-matte-black font-metric text-label-md hover:bg-white/20">1.0x</button>
+        </div>
+
+        <!-- Prompt Text -->
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-matte-black text-balance">
+          &#34;Where did Ms. Tanaka leave the quarterly budget folder before the 2 PM briefing?&#34;
+        </h1>
+      </section>
+
+      <!-- 2x2 Grid of 4 Tactile Answer Cards -->
+      <section aria-label="Answer choices" class="grid grid-cols-2 gap-lg">
+        <button type="button" onclick="selectAnswer(this)" class="answer-card bg-card-surface text-on-card-surface rounded-xl p-xl border-2 border-transparent shadow-[0_8px_24px_rgba(20,21,23,0.04)] hover:border-outline-subtle flex items-center gap-lg text-left transition-colors duration-state-change">
+          <span class="w-10 h-10 rounded-full bg-canvas-bg text-on-card-surface font-headline text-title-md flex items-center justify-center shrink-0">A</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md">Every Friday at three o&#39;clock.</span>
+        </button>
+
+        <!-- Selected State: Matte Black with Acid Yellow Border & Badge -->
+        <button type="button" onclick="selectAnswer(this)" aria-pressed="true" class="answer-card bg-matte-black text-on-matte-black rounded-xl p-xl border-2 border-acid-yellow shadow-[0_8px_24px_rgba(20,21,23,0.08)] flex items-center justify-between gap-lg text-left transition-colors duration-state-change">
+          <div class="flex items-center gap-lg">
+            <span class="w-10 h-10 rounded-full bg-acid-yellow text-on-acid-yellow font-headline text-title-md flex items-center justify-center shrink-0">B</span>
+            <span data-design-text-token="title-md" class="font-title text-title-md">On the reception desk near the lobby.</span>
+          </div>
+          <span class="material-symbols-outlined text-acid-yellow text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">check_circle</span>
+        </button>
+
+        <button type="button" onclick="selectAnswer(this)" class="answer-card bg-card-surface text-on-card-surface rounded-xl p-xl border-2 border-transparent shadow-[0_8px_24px_rgba(20,21,23,0.04)] hover:border-outline-subtle flex items-center gap-lg text-left transition-colors duration-state-change">
+          <span class="w-10 h-10 rounded-full bg-canvas-bg text-on-card-surface font-headline text-title-md flex items-center justify-center shrink-0">C</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md">Yes, the budget was approved yesterday.</span>
+        </button>
+
+        <button type="button" onclick="selectAnswer(this)" class="answer-card bg-card-surface text-on-card-surface rounded-xl p-xl border-2 border-transparent shadow-[0_8px_24px_rgba(20,21,23,0.04)] hover:border-outline-subtle flex items-center gap-lg text-left transition-colors duration-state-change">
+          <span class="w-10 h-10 rounded-full bg-canvas-bg text-on-card-surface font-headline text-title-md flex items-center justify-center shrink-0">D</span>
+          <span data-design-text-token="title-md" class="font-title text-title-md">She is flying to Osaka tomorrow morning.</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- Bottom Bar with Power-ups, Floating Feedback Toast & Check Answer CTA -->
+    <footer class="flex items-center justify-between gap-xl">
+      <div class="flex items-center gap-md">
+        <button type="button" class="inline-flex items-center gap-xs px-lg py-md rounded-full bg-card-surface border border-outline-subtle text-on-card-surface font-label text-label-md hover:bg-neutral-subtle">
+          <span class="material-symbols-outlined text-title-md">filter_2</span>
+          <span>50/50</span>
+        </button>
+        <button type="button" class="inline-flex items-center gap-xs px-lg py-md rounded-full bg-card-surface border border-outline-subtle text-on-card-surface font-label text-label-md hover:bg-neutral-subtle">
+          <span class="material-symbols-outlined text-title-md">lightbulb</span>
+          <span>Hint</span>
+        </button>
+      </div>
+
+      <!-- Sleek Floating Feedback Toast -->
+      <div role="status" class="flex items-center gap-md px-xl py-md rounded-full bg-card-surface border border-sync-green shadow-[0_8px_24px_rgba(20,21,23,0.06)]">
+        <span class="px-md py-xs rounded-full bg-sync-green-tint text-on-sync-green-tint font-label text-label-md tabular-nums">+30 XP • Correct!</span>
+        <span data-design-text-token="body-sm" class="text-body-sm text-on-card-surface">&#34;Where&#34; questions require a specific location, not a time or yes/no.</span>
+      </div>
+
+      <button type="button" class="px-3xl py-lg rounded-full bg-acid-yellow text-on-acid-yellow font-label text-label-lg hover:bg-acid-yellow-soft transition-colors duration-state-change">
+        Check Answer
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    function toggleAudioPlay() {
+      const icon = document.getElementById('play-audio-icon');
+      icon.textContent = icon.textContent === 'play_arrow' ? 'pause' : 'play_arrow';
+    }
+    function selectAnswer(el) {
+      document.querySelectorAll('.answer-card').forEach(c => {
+        c.className = 'answer-card bg-card-surface text-on-card-surface rounded-xl p-xl border-2 border-transparent shadow-[0_8px_24px_rgba(20,21,23,0.04)] hover:border-outline-subtle flex items-center gap-lg text-left transition-colors duration-state-change';
+        c.setAttribute('aria-pressed', 'false');
+      });
+      el.className = 'answer-card bg-matte-black text-on-matte-black rounded-xl p-xl border-2 border-acid-yellow shadow-[0_8px_24px_rgba(20,21,23,0.08)] flex items-center justify-between gap-lg text-left transition-colors duration-state-change';
+      el.setAttribute('aria-pressed', 'true');
+    }
+  </script>
+
+
+</body></html>

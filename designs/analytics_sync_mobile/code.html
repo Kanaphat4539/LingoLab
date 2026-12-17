@@ -1,0 +1,218 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SyncPrep — Analytics &amp; Sync (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'acid-yellow': '#E8F158',
+        'acid-yellow-soft': '#F4F98B',
+        'on-acid-yellow': '#141517',
+        'matte-black': '#141517',
+        'on-matte-black': '#FFFFFF',
+        'olive-dark-start': '#1C1E17',
+        'olive-dark-end': '#2B2E1E',
+        'canvas-bg': '#F5F6F8',
+        'card-surface': '#FFFFFF',
+        'on-card-surface': '#141517',
+        'text-secondary': '#666A73',
+        'dark-muted': '#A1A5AE',
+        'neutral-subtle': '#EBEDF0',
+        'outline-subtle': '#E2E4E9',
+        'sync-green': '#22C55E',
+        'sync-green-tint': '#DCFCE7',
+        'on-sync-green-tint': '#166534',
+        'error-red': '#EF4444',
+        'error-tint': '#FEE2E2',
+        'on-error-tint': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'metric': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'metric-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'metric-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-canvas-bg text-on-card-surface font-body antialiased">
+  <div class="min-h-[884px] w-full px-lg pt-lg pb-4xl flex flex-col gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between">
+      <div>
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md">Analytics &amp; Sync</h1>
+        <span class="inline-flex items-center gap-xs text-label-md text-on-sync-green-tint font-label">
+          <span class="w-2 h-2 rounded-full bg-sync-green"></span>
+          <span>Live Sync Active</span>
+        </span>
+      </div>
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrDrFOHCuTw8pnfIZeYm5YLKAWh9nMk_Lny3e3y9HKlKTsWYDYJMIynCcDTNaOkdk4nukFl4QnI_v7-Q3eTjc1Lic5mfKiAwrp7ig3kG5Nx1sULRpJ548uK45McFfwyXRVwYC7PkhWkeIT_dA-CV2Rfv5TzBA1KszpTARjE5poYFIiSc0KTRHMGtOnGYlP-wh-uhC9f_4OkGPX_6BnsPLtbQZ8UeqU7oiDlEJ7XbarSYxWa1jFEY" alt="Alex Chen" class="w-9 h-9 rounded-full object-cover border border-outline-subtle">
+    </header>
+
+    <!-- Swipeable Top Metric Cards -->
+    <section aria-label="Key metrics" class="flex gap-md overflow-x-auto snap-x pb-xs">
+      <article class="min-w-[270px] snap-start bg-gradient-to-br from-acid-yellow-soft to-acid-yellow text-on-acid-yellow rounded-2xl p-xl flex flex-col justify-between gap-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md">Total Synced Time</h2>
+          <span class="material-symbols-outlined text-title-md">sync</span>
+        </div>
+        <p data-design-text-token="display-lg-mobile" class="font-metric text-display-lg-mobile tabular-nums">24h 15m</p>
+        <div class="flex items-center gap-xs">
+          <span class="px-sm py-xs rounded-full bg-matte-black text-on-matte-black font-label text-label-md tabular-nums">Desktop 14h</span>
+          <span class="px-sm py-xs rounded-full bg-card-surface text-on-card-surface font-label text-label-md tabular-nums">Mobile 10h 15m</span>
+        </div>
+      </article>
+
+      <article class="min-w-[260px] snap-start bg-card-surface text-on-card-surface rounded-2xl p-xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col justify-between gap-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md">Est. TOEIC</h2>
+          <span class="px-sm py-xs rounded-full bg-sync-green-tint text-on-sync-green-tint font-label text-label-md tabular-nums">+45 pts</span>
+        </div>
+        <p data-design-text-token="display-lg-mobile" class="font-metric text-display-lg-mobile tabular-nums">765 <span class="text-body-md text-text-secondary">/ 990</span></p>
+        <span data-design-text-token="body-sm" class="text-body-sm text-text-secondary">Goal 750+ cleared</span>
+      </article>
+
+      <article class="min-w-[260px] snap-start bg-matte-black text-on-matte-black rounded-2xl p-xl flex flex-col justify-between gap-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md">Exit Readiness</h2>
+          <span class="px-sm py-xs rounded-full bg-sync-green-tint text-on-sync-green-tint font-label text-label-md">Ready to Pass</span>
+        </div>
+        <p data-design-text-token="display-lg-mobile" class="font-metric text-display-lg-mobile text-acid-yellow tabular-nums">84%</p>
+        <span data-design-text-token="body-sm" class="text-body-sm text-dark-muted">B2 pass threshold: 70%</span>
+      </article>
+    </section>
+
+    <!-- Daily Study Activity -->
+    <article class="bg-card-surface text-on-card-surface rounded-2xl p-xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col gap-lg">
+      <div class="flex items-center justify-between">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md">Daily Study Activity</h2>
+        <span data-design-text-token="label-md" class="text-label-md text-text-secondary">Mon–Sun</span>
+      </div>
+      <div class="grid grid-cols-7 gap-sm items-end h-28">
+        <div class="flex flex-col items-center gap-xs"><div class="w-4 h-14 rounded-full bg-matte-black"></div><span class="text-label-md text-text-secondary">M</span></div>
+        <div class="flex flex-col items-center gap-xs"><div class="w-4 h-16 rounded-full bg-matte-black"></div><span class="text-label-md text-text-secondary">T</span></div>
+        <div class="flex flex-col items-center gap-xs"><div class="w-4 h-12 rounded-full bg-matte-black"></div><span class="text-label-md text-text-secondary">W</span></div>
+        <div class="flex flex-col items-center gap-xs"><div class="w-4 h-24 rounded-full bg-acid-yellow border border-matte-black"></div><span class="text-label-md font-label">T</span></div>
+        <div class="flex flex-col items-center gap-xs"><div class="w-4 h-14 rounded-full bg-matte-black"></div><span class="text-label-md text-text-secondary">F</span></div>
+        <div class="flex flex-col items-center gap-xs"><div class="w-4 h-20 rounded-full bg-matte-black"></div><span class="text-label-md text-text-secondary">S</span></div>
+        <div class="flex flex-col items-center gap-xs"><div class="w-4 h-10 rounded-full bg-matte-black"></div><span class="text-label-md text-text-secondary">S</span></div>
+      </div>
+    </article>
+
+    <!-- Skill Mastery -->
+    <article class="bg-card-surface text-on-card-surface rounded-2xl p-xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col gap-md">
+      <div class="flex items-center justify-between">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md">Skill Mastery</h2>
+        <button type="button" class="px-md py-xs rounded-full bg-matte-black text-on-matte-black font-label text-label-md">Fix Weakest</button>
+      </div>
+      <div class="flex flex-col gap-md">
+        <div><div class="flex justify-between text-label-md font-label mb-xs"><span>Listening</span><span class="tabular-nums">82%</span></div><div class="h-2.5 rounded-full bg-canvas-bg"><div class="h-full w-[82%] rounded-full bg-acid-yellow"></div></div></div>
+        <div><div class="flex justify-between text-label-md font-label mb-xs"><span>Reading</span><span class="tabular-nums">76%</span></div><div class="h-2.5 rounded-full bg-canvas-bg"><div class="h-full w-[76%] rounded-full bg-acid-yellow"></div></div></div>
+        <div><div class="flex justify-between text-label-md font-label mb-xs"><span>Grammar</span><span class="tabular-nums">68%</span></div><div class="h-2.5 rounded-full bg-canvas-bg"><div class="h-full w-[68%] rounded-full bg-acid-yellow"></div></div></div>
+        <div><div class="flex justify-between text-label-md font-label mb-xs"><span>Writing</span><span class="tabular-nums text-on-error-tint">58%</span></div><div class="h-2.5 rounded-full bg-canvas-bg"><div class="h-full w-[58%] rounded-full bg-acid-yellow"></div></div></div>
+      </div>
+    </article>
+
+    <!-- Recent Synced Sessions -->
+    <section class="bg-card-surface text-on-card-surface rounded-2xl p-xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col gap-md">
+      <h2 data-design-text-token="title-md" class="font-title text-title-md">Recent Synced Sessions</h2>
+      <div class="flex items-center justify-between p-md rounded-xl bg-canvas-bg">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-title-md">smartphone</span>
+          <div>
+            <p class="font-label text-label-md">Part 2 Audio Drill</p>
+            <p class="text-label-md text-text-secondary tabular-nums">+5m 20s</p>
+          </div>
+        </div>
+        <span class="px-md py-xs rounded-full bg-acid-yellow text-on-acid-yellow font-label text-label-md tabular-nums">+180 XP</span>
+      </div>
+      <div class="flex items-center justify-between p-md rounded-xl bg-canvas-bg">
+        <div class="flex items-center gap-sm">
+          <span class="material-symbols-outlined text-title-md">laptop_mac</span>
+          <div>
+            <p class="font-label text-label-md">Part 7 Double Passage</p>
+            <p class="text-label-md text-text-secondary tabular-nums">+14m 10s</p>
+          </div>
+        </div>
+        <span class="px-md py-xs rounded-full bg-acid-yellow text-on-acid-yellow font-label text-label-md tabular-nums">+240 XP</span>
+      </div>
+    </section>
+
+    <!-- Floating Bottom Nav -->
+    <nav aria-label="Mobile navigation" class="fixed bottom-lg left-lg right-lg z-30 bg-card-surface/95 backdrop-blur-md rounded-full px-xl py-sm shadow-[0_12px_32px_rgba(20,21,23,0.12)] border border-outline-subtle flex items-center justify-between max-w-[358px] mx-auto">
+      <a href="#home" aria-label="Quest Hub" class="w-11 h-11 rounded-full text-text-secondary flex items-center justify-center">
+        <span class="material-symbols-outlined text-title-lg">home</span>
+      </a>
+      <a href="#dashboard" aria-label="Analytics" aria-current="page" class="w-11 h-11 rounded-full bg-acid-yellow text-on-acid-yellow flex items-center justify-center">
+        <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">bar_chart</span>
+      </a>
+      <a href="#arena" aria-label="Arena" class="w-11 h-11 rounded-full text-text-secondary flex items-center justify-center">
+        <span class="material-symbols-outlined text-title-lg">sports_esports</span>
+      </a>
+      <a href="#result" aria-label="Review" class="w-11 h-11 rounded-full text-text-secondary flex items-center justify-center">
+        <span class="material-symbols-outlined text-title-lg">fact_check</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SyncPrep — Sign In (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'acid-yellow': '#E8F158',
+        'acid-yellow-soft': '#F4F98B',
+        'on-acid-yellow': '#141517',
+        'matte-black': '#141517',
+        'on-matte-black': '#FFFFFF',
+        'olive-dark-start': '#1C1E17',
+        'olive-dark-end': '#2B2E1E',
+        'canvas-bg': '#F5F6F8',
+        'card-surface': '#FFFFFF',
+        'on-card-surface': '#141517',
+        'text-secondary': '#666A73',
+        'dark-muted': '#A1A5AE',
+        'neutral-subtle': '#EBEDF0',
+        'outline-subtle': '#E2E4E9',
+        'sync-green': '#22C55E',
+        'sync-green-tint': '#DCFCE7',
+        'on-sync-green-tint': '#166534',
+        'error-red': '#EF4444',
+        'error-tint': '#FEE2E2',
+        'on-error-tint': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'metric': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'metric-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'metric-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-canvas-bg text-on-card-surface font-body antialiased">
+  <main class="min-h-[884px] w-full p-lg flex flex-col gap-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Compact Top Brand Banner -->
+    <section class="bg-matte-black text-on-matte-black rounded-2xl p-xl relative overflow-hidden flex flex-col justify-between min-h-[196px]">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrDjRCF_Blzzy38gn5UOecprARbHdNcVS1PjK0rzhOaIEybhQ-LBBTrp07OIGXmVS6bYsu9BNKtudaJz2sV10p1c0S1yXXvWxwCgoZUjim5Sp3YBib94ZbxPzUlNr66aszxI2FN6BoADquWC0jpmE-5jjnlvY4iUHRekM-jVvNFR6x_H2B9cZvIl9JgssDG_jumjJPj2ynOvjEZeh5Lvra8BODrie-Yb3QZ_6ki6H3sk6YzTLHp62TR_BvA9Kek" alt="Study arena visual" class="absolute inset-0 w-full h-full object-cover opacity-55">
+      <div class="absolute inset-0 bg-gradient-to-r from-matte-black via-matte-black/75 to-matte-black/40"></div>
+
+      <div class="relative z-10 flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm">
+          <div class="w-9 h-9 rounded-full bg-acid-yellow text-on-acid-yellow flex items-center justify-center">
+            <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">bolt</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-headline text-title-md text-on-matte-black">SyncPrep</span>
+        </div>
+        <span class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-matte-black/80 border border-white/15 text-on-matte-black">
+          <span class="w-2 h-2 rounded-full bg-sync-green"></span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Cross-Device Sync</span>
+        </span>
+      </div>
+
+      <div class="relative z-10 flex flex-col gap-xs mt-xl">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-acid-yellow">TOEIC &amp; Exit Exam</span>
+        <h1 data-design-text-token="display-lg-mobile" class="font-headline text-display-lg-mobile text-on-matte-black text-balance">
+          Level Up Daily.
+        </h1>
+      </div>
+    </section>
+
+    <!-- Centered White Login Card -->
+    <section class="bg-card-surface text-on-card-surface rounded-2xl p-2xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col gap-xl flex-1">
+      <div class="flex flex-col gap-xs">
+        <h2 data-design-text-token="headline-md" class="font-headline text-headline-md">Welcome Back</h2>
+        <p data-design-text-token="body-sm" class="text-body-sm text-text-secondary">Pick up your Listening &amp; Grammar streak on mobile.</p>
+      </div>
+
+      <!-- Sign In / Sign Up Toggle -->
+      <div role="tablist" aria-label="Authentication mode" class="grid grid-cols-2 gap-xs p-xs rounded-full bg-canvas-bg">
+        <button type="button" role="tab" aria-selected="true" id="mob-signin" onclick="toggleMobileAuth(&#39;signin&#39;)" class="py-sm px-md rounded-full bg-matte-black text-on-matte-black font-label text-label-md">
+          <span data-design-text-token="label-md">Sign In</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" id="mob-signup" onclick="toggleMobileAuth(&#39;signup&#39;)" class="py-sm px-md rounded-full bg-transparent text-text-secondary font-label text-label-md">
+          <span data-design-text-token="label-md">Sign Up</span>
+        </button>
+      </div>
+
+      <form class="flex flex-col gap-lg" onsubmit="event.preventDefault();">
+        <label class="flex flex-col gap-xs">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-card-surface pl-md">Email</span>
+          <input type="email" value="alex.chen@university.edu" placeholder="you@university.edu" class="w-full rounded-full bg-canvas-bg border border-outline-subtle px-lg py-md text-body-md text-on-card-surface focus:border-matte-black focus:ring-0">
+        </label>
+
+        <label class="flex flex-col gap-xs">
+          <div class="flex items-center justify-between px-md">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-card-surface">Password</span>
+            <a href="#forgot" data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Forgot?</a>
+          </div>
+          <input type="password" value="••••••••••••" placeholder="Password" class="w-full rounded-full bg-canvas-bg border border-outline-subtle px-lg py-md text-body-md text-on-card-surface focus:border-matte-black focus:ring-0">
+        </label>
+
+        <button type="submit" id="mob-submit" class="w-full py-md px-xl rounded-full bg-matte-black text-on-matte-black font-label flex items-center justify-center gap-sm mt-xs">
+          <span data-design-text-token="label-lg">Sign In</span>
+          <span class="material-symbols-outlined text-title-md">arrow_forward</span>
+        </button>
+      </form>
+
+      <div class="flex items-center gap-md">
+        <div class="h-px flex-1 bg-outline-subtle"></div>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">or</span>
+        <div class="h-px flex-1 bg-outline-subtle"></div>
+      </div>
+
+      <button type="button" class="w-full py-md px-xl rounded-full bg-card-surface text-on-card-surface border border-outline-subtle font-label flex items-center justify-center gap-sm">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"></path>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"></path>
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"></path>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"></path>
+        </svg>
+        <span data-design-text-token="label-lg">Continue with Google</span>
+      </button>
+    </section>
+  </main>
+  <script>
+    function toggleMobileAuth(mode) {
+      const a = document.getElementById('mob-signin');
+      const b = document.getElementById('mob-signup');
+      const s = document.getElementById('mob-submit').querySelector('span[data-design-text-token]');
+      if (mode === 'signup') {
+        b.className = 'py-sm px-md rounded-full bg-matte-black text-on-matte-black font-label text-label-md';
+        a.className = 'py-sm px-md rounded-full bg-transparent text-text-secondary font-label text-label-md';
+        s.textContent = 'Create Account';
+      } else {
+        a.className = 'py-sm px-md rounded-full bg-matte-black text-on-matte-black font-label text-label-md';
+        b.className = 'py-sm px-md rounded-full bg-transparent text-text-secondary font-label text-label-md';
+        s.textContent = 'Sign In';
+      }
+    }
+  </script>
+
+
+</body></html>

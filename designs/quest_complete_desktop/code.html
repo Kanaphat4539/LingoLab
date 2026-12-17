@@ -1,0 +1,249 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SyncPrep — Quest Complete (Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'acid-yellow': '#E8F158',
+        'acid-yellow-soft': '#F4F98B',
+        'on-acid-yellow': '#141517',
+        'matte-black': '#141517',
+        'on-matte-black': '#FFFFFF',
+        'olive-dark-start': '#1C1E17',
+        'olive-dark-end': '#2B2E1E',
+        'canvas-bg': '#F5F6F8',
+        'card-surface': '#FFFFFF',
+        'on-card-surface': '#141517',
+        'text-secondary': '#666A73',
+        'dark-muted': '#A1A5AE',
+        'neutral-subtle': '#EBEDF0',
+        'outline-subtle': '#E2E4E9',
+        'sync-green': '#22C55E',
+        'sync-green-tint': '#DCFCE7',
+        'on-sync-green-tint': '#166534',
+        'error-red': '#EF4444',
+        'error-tint': '#FEE2E2',
+        'on-error-tint': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'metric': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'metric-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'metric-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-canvas-bg text-on-card-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full p-2xl flex gap-xl max-w-[1440px] mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Slim Left Icon-Only Sidebar -->
+    <aside class="w-[76px] shrink-0 bg-card-surface rounded-2xl py-2xl flex flex-col items-center justify-between shadow-[0_8px_24px_rgba(20,21,23,0.04)] min-h-[820px]">
+      <a href="#home" aria-label="SyncPrep Home" class="w-11 h-11 rounded-full bg-matte-black text-acid-yellow flex items-center justify-center">
+        <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">bolt</span>
+      </a>
+
+      <nav aria-label="Primary navigation" class="flex flex-col items-center gap-lg">
+        <a href="#home" aria-label="Quest Hub" class="w-11 h-11 rounded-full text-text-secondary hover:bg-canvas-bg hover:text-on-card-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg">home</span>
+        </a>
+        <a href="#dashboard" aria-label="Analytics &amp; Sync" class="w-11 h-11 rounded-full text-text-secondary hover:bg-canvas-bg hover:text-on-card-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg">bar_chart</span>
+        </a>
+        <a href="#arena" aria-label="Practice Arena" class="w-11 h-11 rounded-full text-text-secondary hover:bg-canvas-bg hover:text-on-card-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg">sports_esports</span>
+        </a>
+        <a href="#result" aria-label="Mistake Review" aria-current="page" class="w-11 h-11 rounded-full bg-acid-yellow text-on-acid-yellow flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">fact_check</span>
+        </a>
+      </nav>
+
+      <button type="button" aria-label="Account settings" class="w-11 h-11 rounded-full text-text-secondary hover:bg-canvas-bg hover:text-on-card-surface flex items-center justify-center transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-lg">settings</span>
+      </button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col gap-xl min-w-0 max-w-5xl mx-auto">
+      <!-- Top Celebratory Yellow Gradient Card -->
+      <section class="bg-gradient-to-br from-acid-yellow-soft to-acid-yellow text-on-acid-yellow rounded-2xl p-3xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col gap-2xl">
+        <div class="flex items-center justify-between gap-lg">
+          <div class="flex flex-col gap-sm">
+            <div class="flex items-center gap-xs">
+              <span class="w-9 h-9 rounded-full bg-matte-black text-acid-yellow flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              </span>
+              <span class="w-9 h-9 rounded-full bg-matte-black text-acid-yellow flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              </span>
+              <span class="w-9 h-9 rounded-full bg-matte-black text-acid-yellow flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">star</span>
+              </span>
+            </div>
+            <h1 data-design-text-token="display-lg" class="font-headline text-display-lg">Quest Cleared!</h1>
+            <p data-design-text-token="body-md" class="text-body-md text-on-acid-yellow">Arena 01: TOEIC Listening &amp; Grammar Sprint</p>
+          </div>
+
+          <span role="status" class="inline-flex items-center gap-sm px-xl py-md rounded-full bg-matte-black text-on-matte-black font-label text-label-lg tabular-nums">
+            <span class="w-2.5 h-2.5 rounded-full bg-sync-green"></span>
+            <span>+5m 18s Synced to Profile</span>
+          </span>
+        </div>
+
+        <!-- 3 White Mini-Cards -->
+        <div class="grid grid-cols-3 gap-lg">
+          <div class="bg-card-surface text-on-card-surface rounded-xl p-xl flex items-center justify-between">
+            <div>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Accuracy</p>
+              <p data-design-text-token="metric-lg" class="font-metric text-metric-lg tabular-nums">90%</p>
+            </div>
+            <span class="material-symbols-outlined text-headline-md text-sync-green" style="font-variation-settings: &#39;FILL&#39; 1;">verified</span>
+          </div>
+
+          <div class="bg-card-surface text-on-card-surface rounded-xl p-xl flex items-center justify-between">
+            <div>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">XP Earned</p>
+              <p data-design-text-token="metric-lg" class="font-metric text-metric-lg tabular-nums">+180</p>
+            </div>
+            <span class="material-symbols-outlined text-headline-md text-on-acid-yellow" style="font-variation-settings: &#39;FILL&#39; 1;">bolt</span>
+          </div>
+
+          <div class="bg-card-surface text-on-card-surface rounded-xl p-xl flex items-center justify-between">
+            <div>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Max Combo</p>
+              <p data-design-text-token="metric-lg" class="font-metric text-metric-lg tabular-nums">5x</p>
+            </div>
+            <span class="material-symbols-outlined text-headline-md text-error-red" style="font-variation-settings: &#39;FILL&#39; 1;">local_fire_department</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mistake Review White Card -->
+      <section class="bg-card-surface text-on-card-surface rounded-2xl p-2xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col gap-xl">
+        <div class="flex items-center justify-between gap-md">
+          <div>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md">Mistake Review</h2>
+            <p data-design-text-token="body-sm" class="text-body-sm text-text-secondary">Inspect your answers and lock in grammar rules</p>
+          </div>
+
+          <div role="tablist" aria-label="Filter review items" class="flex items-center gap-sm">
+            <button role="tab" aria-selected="true" onclick="filterReview(&#39;all&#39;, this)" class="review-tab px-lg py-xs rounded-full bg-matte-black text-on-matte-black font-label text-label-md">All (10)</button>
+            <button role="tab" aria-selected="false" onclick="filterReview(&#39;incorrect&#39;, this)" class="review-tab px-lg py-xs rounded-full bg-card-surface border border-outline-subtle text-text-secondary font-label text-label-md">Incorrect (1)</button>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-md">
+          <!-- Incorrect Row -->
+          <article class="review-row incorrect-row rounded-xl border border-outline-subtle p-xl flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-md">
+              <span data-design-text-token="title-md" class="font-title text-title-md">Q7. The regional director insisted that the proposal ______ revised before Friday.</span>
+              <span class="px-md py-xs rounded-full bg-error-tint text-on-error-tint font-label text-label-md shrink-0">Incorrect</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-md">
+              <span class="px-md py-xs rounded-full bg-error-tint text-on-error-tint font-label text-label-md">Your answer: is</span>
+              <span class="px-md py-xs rounded-full bg-acid-yellow text-on-acid-yellow font-label text-label-md">Correct: be</span>
+            </div>
+            <p data-design-text-token="body-sm" class="text-body-sm text-text-secondary">
+              Rule: Verbs of recommendation or demand (&#34;insist that&#34;) trigger the subjunctive base verb (&#34;be&#34;).
+            </p>
+          </article>
+
+          <!-- Correct Row -->
+          <article class="review-row correct-row rounded-xl bg-canvas-bg p-xl flex items-center justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <span data-design-text-token="title-md" class="font-title text-title-md">Q4. Where did Ms. Tanaka leave the quarterly budget folder?</span>
+              <span class="text-body-sm text-text-secondary">Answer: On the reception desk near the lobby.</span>
+            </div>
+            <span class="px-md py-xs rounded-full bg-acid-yellow text-on-acid-yellow font-label text-label-md shrink-0">+30 XP</span>
+          </article>
+        </div>
+      </section>
+
+      <!-- Bottom Actions -->
+      <div class="flex items-center justify-end gap-md">
+        <a href="#dashboard" class="px-2xl py-md rounded-full bg-card-surface text-on-card-surface border border-outline-subtle font-label text-label-lg hover:bg-neutral-subtle transition-colors duration-state-change">
+          Back to Dashboard
+        </a>
+        <a href="#arena" class="inline-flex items-center gap-sm px-2xl py-md rounded-full bg-matte-black text-on-matte-black font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+          <span>Next Quest</span>
+          <span class="material-symbols-outlined text-title-md">arrow_forward</span>
+        </a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    function filterReview(type, btn) {
+      document.querySelectorAll('.review-tab').forEach(t => {
+        t.className = 'review-tab px-lg py-xs rounded-full bg-card-surface border border-outline-subtle text-text-secondary font-label text-label-md';
+        t.setAttribute('aria-selected', 'false');
+      });
+      btn.className = 'review-tab px-lg py-xs rounded-full bg-matte-black text-on-matte-black font-label text-label-md';
+      btn.setAttribute('aria-selected', 'true');
+      document.querySelectorAll('.correct-row').forEach(r => {
+        r.hidden = (type === 'incorrect');
+      });
+    }
+  </script>
+
+
+</body></html>

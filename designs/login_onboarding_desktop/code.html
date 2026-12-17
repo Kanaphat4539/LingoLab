@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SyncPrep — Sign In (Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'acid-yellow': '#E8F158',
+        'acid-yellow-soft': '#F4F98B',
+        'on-acid-yellow': '#141517',
+        'matte-black': '#141517',
+        'on-matte-black': '#FFFFFF',
+        'olive-dark-start': '#1C1E17',
+        'olive-dark-end': '#2B2E1E',
+        'canvas-bg': '#F5F6F8',
+        'card-surface': '#FFFFFF',
+        'on-card-surface': '#141517',
+        'text-secondary': '#666A73',
+        'dark-muted': '#A1A5AE',
+        'neutral-subtle': '#EBEDF0',
+        'outline-subtle': '#E2E4E9',
+        'sync-green': '#22C55E',
+        'sync-green-tint': '#DCFCE7',
+        'on-sync-green-tint': '#166534',
+        'error-red': '#EF4444',
+        'error-tint': '#FEE2E2',
+        'on-error-tint': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'metric': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'metric-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'metric-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-canvas-bg text-on-card-surface font-body antialiased">
+  <main class="min-h-[1024px] w-full p-2xl flex items-stretch justify-center" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="w-full max-w-[1392px] grid grid-cols-12 gap-xl items-stretch">
+      <!-- Left 60%: Dark Visual Arena Card -->
+      <section class="col-span-7 bg-matte-black text-on-matte-black rounded-2xl relative overflow-hidden p-3xl flex flex-col justify-between min-h-[780px]">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDjRCF_Blzzy38gn5UOecprARbHdNcVS1PjK0rzhOaIEybhQ-LBBTrp07OIGXmVS6bYsu9BNKtudaJz2sV10p1c0S1yXXvWxwCgoZUjim5Sp3YBib94ZbxPzUlNr66aszxI2FN6BoADquWC0jpmE-5jjnlvY4iUHRekM-jVvNFR6x_H2B9cZvIl9JgssDG_jumjJPj2ynOvjEZeh5Lvra8BODrie-Yb3QZ_6ki6H3sk6YzTLHp62TR_BvA9Kek" alt="3D geometric study arena with glowing yellow headphones" class="absolute inset-0 w-full h-full object-cover opacity-80">
+        <div class="absolute inset-0 bg-gradient-to-t from-matte-black via-matte-black/30 to-matte-black/40"></div>
+
+        <!-- Top Floating Glassmorphic Pills -->
+        <div class="relative z-10 flex flex-wrap items-center gap-md">
+          <span class="inline-flex items-center gap-sm px-lg py-sm rounded-full bg-matte-black/75 backdrop-blur-md border border-white/15 text-on-matte-black">
+            <span class="w-2.5 h-2.5 rounded-full bg-sync-green"></span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Cross-Device Time Sync</span>
+          </span>
+          <span class="inline-flex items-center gap-sm px-lg py-sm rounded-full bg-matte-black/75 backdrop-blur-md border border-white/15 text-on-matte-black">
+            <span class="material-symbols-outlined text-acid-yellow text-body-md" style="font-variation-settings: &#39;FILL&#39; 1;">bolt</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">TOEIC &amp; Exit Exam</span>
+          </span>
+          <span class="inline-flex items-center gap-sm px-lg py-sm rounded-full bg-acid-yellow text-on-acid-yellow">
+            <span class="material-symbols-outlined text-body-md" style="font-variation-settings: &#39;FILL&#39; 1;">trending_up</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Level Up Daily</span>
+          </span>
+        </div>
+
+        <!-- Bottom Copy & Live Sync Preview -->
+        <div class="relative z-10 flex flex-col gap-lg max-w-xl">
+          <div class="inline-flex items-center gap-md self-start px-lg py-sm rounded-full bg-white/10 backdrop-blur-md border border-white/15">
+            <span class="material-symbols-outlined text-acid-yellow text-title-md">devices</span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-on-matte-black tabular-nums">Desktop 14h + Mobile 10h 15m synced seamlessly</span>
+          </div>
+          <h1 data-design-text-token="display-lg" class="font-headline text-display-lg text-on-matte-black text-balance">
+            Turn every study minute into exam mastery.
+          </h1>
+          <p data-design-text-token="body-md" class="text-body-md text-dark-muted text-pretty">
+            Train Listening, Reading, Grammar, and Writing for TOEIC and University Exit Exams with real-time progress synced across your laptop and phone.
+          </p>
+        </div>
+      </section>
+
+      <!-- Right 40%: White Login Card -->
+      <section class="col-span-5 bg-card-surface text-on-card-surface rounded-2xl p-4xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col justify-between">
+        <!-- Brand Mark -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-md">
+            <div class="w-11 h-11 rounded-full bg-acid-yellow text-on-acid-yellow flex items-center justify-center">
+              <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;">bolt</span>
+            </div>
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg">SyncPrep</span>
+          </div>
+          <span data-design-text-token="label-md" class="px-md py-xs rounded-full bg-canvas-bg text-text-secondary font-label text-label-md">v2.4 Live Sync</span>
+        </div>
+
+        <!-- Form Area -->
+        <div class="flex flex-col gap-2xl my-auto py-2xl">
+          <div class="flex flex-col gap-sm">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-card-surface">Welcome Back</h2>
+            <p data-design-text-token="body-md" class="text-body-md text-text-secondary">Continue your TOEIC &amp; Exit Exam streak right where you left off.</p>
+          </div>
+
+          <!-- Sign In / Sign Up Toggle -->
+          <div role="tablist" aria-label="Authentication mode" class="grid grid-cols-2 gap-xs p-xs rounded-full bg-canvas-bg">
+            <button type="button" role="tab" aria-selected="true" id="btn-signin-tab" onclick="toggleAuthMode(&#39;signin&#39;)" class="py-sm px-lg rounded-full bg-matte-black text-on-matte-black font-label text-label-lg transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Sign In</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" id="btn-signup-tab" onclick="toggleAuthMode(&#39;signup&#39;)" class="py-sm px-lg rounded-full bg-transparent text-text-secondary hover:text-on-card-surface font-label text-label-lg transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Sign Up</span>
+            </button>
+          </div>
+
+          <!-- Inputs -->
+          <form class="flex flex-col gap-lg" onsubmit="event.preventDefault();">
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-card-surface pl-lg">Email</span>
+              <input type="email" value="alex.chen@university.edu" placeholder="you@university.edu" class="w-full rounded-full bg-canvas-bg border border-outline-subtle px-xl py-md text-body-md text-on-card-surface placeholder:text-text-secondary focus:border-matte-black focus:ring-0">
+            </label>
+
+            <label data-component-id="input-field-password" data-component-type="input-field" data-component-variant="password" class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between px-lg">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-card-surface">Password</span>
+                <a href="#forgot" data-design-text-token="label-md" class="font-label text-label-md text-text-secondary hover:text-on-card-surface">Forgot?</a>
+              </div>
+              <input type="password" value="••••••••••••" placeholder="Enter your password" class="w-full rounded-full bg-canvas-bg border border-outline-subtle px-xl py-md text-body-md text-on-card-surface placeholder:text-text-secondary focus:border-matte-black focus:ring-0">
+            </label>
+
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="submit" id="auth-submit-btn" class="w-full mt-sm py-lg px-2xl rounded-full bg-matte-black text-on-matte-black font-label hover:opacity-90 transition-opacity duration-state-change flex items-center justify-center gap-sm">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign In</span>
+              <span class="material-symbols-outlined text-title-md">arrow_forward</span>
+            </button>
+          </form>
+
+          <div class="flex items-center gap-md">
+            <div class="h-px flex-1 bg-outline-subtle"></div>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">or</span>
+            <div class="h-px flex-1 bg-outline-subtle"></div>
+          </div>
+
+          <button data-component-id="button-tertiary" data-component-type="button" data-component-variant="tertiary" type="button" class="w-full py-md px-2xl rounded-full bg-card-surface text-on-card-surface border border-outline-subtle font-label hover:bg-canvas-bg transition-colors duration-state-change flex items-center justify-center gap-md">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"></path>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"></path>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"></path>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"></path>
+            </svg>
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Continue with Google</span>
+          </button>
+        </div>
+
+        <!-- Footer -->
+        <p data-design-text-token="body-sm" class="text-body-sm text-text-secondary text-center">
+          Listening • Reading • Grammar • Writing — Synced 24/7
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    function toggleAuthMode(mode) {
+      const signInTab = document.getElementById('btn-signin-tab');
+      const signUpTab = document.getElementById('btn-signup-tab');
+      const submitBtn = document.getElementById('auth-submit-btn').querySelector('span[data-design-text-token]');
+      if (mode === 'signup') {
+        signUpTab.className = 'py-sm px-lg rounded-full bg-matte-black text-on-matte-black font-label text-label-lg transition-colors duration-state-change';
+        signInTab.className = 'py-sm px-lg rounded-full bg-transparent text-text-secondary hover:text-on-card-surface font-label text-label-lg transition-colors duration-state-change';
+        submitBtn.textContent = 'Create Account';
+      } else {
+        signInTab.className = 'py-sm px-lg rounded-full bg-matte-black text-on-matte-black font-label text-label-lg transition-colors duration-state-change';
+        signUpTab.className = 'py-sm px-lg rounded-full bg-transparent text-text-secondary hover:text-on-card-surface font-label text-label-lg transition-colors duration-state-change';
+        submitBtn.textContent = 'Sign In';
+      }
+    }
+  </script>
+
+
+</body></html>

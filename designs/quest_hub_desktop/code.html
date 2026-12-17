@@ -1,0 +1,433 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SyncPrep — Quest Hub (Desktop)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'acid-yellow': '#E8F158',
+        'acid-yellow-soft': '#F4F98B',
+        'on-acid-yellow': '#141517',
+        'matte-black': '#141517',
+        'on-matte-black': '#FFFFFF',
+        'olive-dark-start': '#1C1E17',
+        'olive-dark-end': '#2B2E1E',
+        'canvas-bg': '#F5F6F8',
+        'card-surface': '#FFFFFF',
+        'on-card-surface': '#141517',
+        'text-secondary': '#666A73',
+        'dark-muted': '#A1A5AE',
+        'neutral-subtle': '#EBEDF0',
+        'outline-subtle': '#E2E4E9',
+        'sync-green': '#22C55E',
+        'sync-green-tint': '#DCFCE7',
+        'on-sync-green-tint': '#166534',
+        'error-red': '#EF4444',
+        'error-tint': '#FEE2E2',
+        'on-error-tint': '#991B1B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '16px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'metric': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'metric-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'metric-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0em', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.02em', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-canvas-bg text-on-card-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full p-2xl flex gap-xl max-w-[1440px] mx-auto" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Slim Left Icon-Only Sidebar -->
+    <aside class="w-[76px] shrink-0 bg-card-surface rounded-2xl py-2xl flex flex-col items-center justify-between shadow-[0_8px_24px_rgba(20,21,23,0.04)] min-h-[820px]">
+      <a href="#home" aria-label="SyncPrep Home" class="w-11 h-11 rounded-full bg-matte-black text-acid-yellow flex items-center justify-center">
+        <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">bolt</span>
+      </a>
+
+      <nav aria-label="Primary navigation" class="flex flex-col items-center gap-lg">
+        <a href="#home" aria-label="Quest Hub" aria-current="page" class="w-11 h-11 rounded-full bg-acid-yellow text-on-acid-yellow flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">home</span>
+        </a>
+        <a href="#dashboard" aria-label="Analytics &amp; Sync" class="w-11 h-11 rounded-full text-text-secondary hover:bg-canvas-bg hover:text-on-card-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg">bar_chart</span>
+        </a>
+        <a href="#arena" aria-label="Practice Arena" class="w-11 h-11 rounded-full text-text-secondary hover:bg-canvas-bg hover:text-on-card-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg">sports_esports</span>
+        </a>
+        <a href="#result" aria-label="Mistake Review" class="w-11 h-11 rounded-full text-text-secondary hover:bg-canvas-bg hover:text-on-card-surface flex items-center justify-center transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-lg">fact_check</span>
+        </a>
+      </nav>
+
+      <button type="button" aria-label="Account settings" class="w-11 h-11 rounded-full text-text-secondary hover:bg-canvas-bg hover:text-on-card-surface flex items-center justify-center transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-lg">settings</span>
+      </button>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col gap-xl min-w-0">
+      <!-- Top Bar -->
+      <header class="flex items-center justify-between gap-xl">
+        <!-- Live Sync Timer -->
+        <div class="flex items-center gap-md">
+          <div class="flex items-baseline gap-sm">
+            <span data-design-text-token="headline-md" class="font-metric text-headline-md text-on-card-surface tabular-nums">18:45</span>
+            <span data-design-text-token="body-sm" class="text-body-sm text-text-secondary">Today</span>
+          </div>
+          <span data-component-id="badge-sync" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-sync-green-tint text-on-sync-green-tint font-label">
+            <span class="w-2 h-2 rounded-full bg-sync-green"></span>
+            <span data-design-text-token="label-md" class="text-label-md">Synced Desktop &amp; Mobile</span>
+          </span>
+        </div>
+
+        <!-- Center Pill Search Bar -->
+        <div class="flex-1 max-w-md">
+          <label class="relative flex items-center">
+            <span aria-hidden="true" class="material-symbols-outlined text-title-md text-text-secondary absolute left-lg">search</span>
+            <input type="search" placeholder="Search TOEIC parts, grammar, exit quests..." class="w-full rounded-full bg-card-surface border border-outline-subtle pl-4xl pr-xl py-sm text-body-md text-on-card-surface placeholder:text-text-secondary focus:border-matte-black focus:ring-0">
+          </label>
+        </div>
+
+        <!-- Right Controls -->
+        <div class="flex items-center gap-md">
+          <button type="button" aria-label="Notifications" class="w-10 h-10 rounded-full bg-card-surface border border-outline-subtle text-on-card-surface flex items-center justify-center relative hover:bg-neutral-subtle transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md">notifications</span>
+            <span class="w-2 h-2 rounded-full bg-error-red absolute top-2 right-2"></span>
+          </button>
+
+          <span data-component-id="badge-streak" data-component-type="badge" data-component-variant="status" class="inline-flex items-center gap-xs px-lg py-sm rounded-full bg-acid-yellow text-on-acid-yellow font-label">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">local_fire_department</span>
+            <span data-design-text-token="label-md" class="text-label-md tabular-nums">7 Days</span>
+          </span>
+
+          <div class="flex items-center gap-sm pl-xs pr-md py-xs rounded-full bg-card-surface border border-outline-subtle">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDrFOHCuTw8pnfIZeYm5YLKAWh9nMk_Lny3e3y9HKlKTsWYDYJMIynCcDTNaOkdk4nukFl4QnI_v7-Q3eTjc1Lic5mfKiAwrp7ig3kG5Nx1sULRpJ548uK45McFfwyXRVwYC7PkhWkeIT_dA-CV2Rfv5TzBA1KszpTARjE5poYFIiSc0KTRHMGtOnGYlP-wh-uhC9f_4OkGPX_6BnsPLtbQZ8UeqU7oiDlEJ7XbarSYxWa1jFEY" alt="Alex Chen" class="w-8 h-8 rounded-full object-cover">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-card-surface">Alex</span>
+            <span data-design-text-token="label-md" class="px-sm py-xs rounded-full bg-matte-black text-acid-yellow font-label text-label-md tabular-nums">Lv.14</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Bento Grid -->
+      <main class="grid grid-cols-12 gap-xl items-stretch flex-1">
+        <!-- Left & Center Columns (7 cols) -->
+        <div class="col-span-7 grid grid-cols-12 gap-xl">
+          <!-- 1. Top-Left Yellow Gradient Card: Study Squad -->
+          <article class="col-span-5 bg-gradient-to-br from-acid-yellow-soft to-acid-yellow text-on-acid-yellow rounded-2xl p-2xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col justify-between gap-lg">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg">Study Squad</h2>
+              <span class="w-8 h-8 rounded-full bg-on-acid-yellow/10 flex items-center justify-center">
+                <span class="material-symbols-outlined text-title-md">group</span>
+              </span>
+            </div>
+            <div class="flex items-center justify-between gap-md">
+              <div class="flex items-center -space-x-3">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrA51tp1R1pB0D4-i2TfNz-UG40_MBWE3thKG66O-v6ZXGJ2ih4KGuML3rZxA4Pw7-26O-qqwglt-rDgZYEKUGu6bIq-Yn_qaFsSP8MbIgPNoqvf6BUrehBZ5r-tekdcgRAfeLD-tLcXBfbtb6lPGpgDTYubsntt6rA61tkNnGYe-pLr5RBVFuFprwVxg0Yq_GtWQQxW64IXaaI97EVUfLZdOuDS8Lux-44lte6yu_iK-ANAR2jK" alt="Maya" class="w-10 h-10 rounded-full object-cover border-2 border-acid-yellow">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBNd9zbPGzo7_5WZuTM2LJHFqko62ovNYSrtu9_K7zewItSSfWgMMq26TN-I1dgE443qJfyUbxgHtJGXfuIquwjdXFnKVc3uVOagUm7rRJl172KYsK549AjMMbG22UMa4MTQwvv4WjotrYGiQ9_MZl5w_q4lM4-wJxHyOjpX6jv0Rsa97WXyvlCuLdJVt9S75NkuDcTgw0wXZiGk09GJVr4EZ7XPrAm8dR6GgzkbSWl_14oywEy5w" alt="Kenji" class="w-10 h-10 rounded-full object-cover border-2 border-acid-yellow">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrDlxr_LTn5kE-zZ7wP6lHh3ZDQlaugazI89jZWPlwY-IptAx6Kh7x_bScNtiuJO0C_eq09Xy5MMq7JRyh-6qkVErtZkCFqnLQiWKLp5d8sFREOu-SK0fb1lFY0BtBhzdCnZS9BdimiYFUM64nqgT8l-frYa08LWbL8cAbhYe8ecK0tELt4GNJLjEwsOLDgPdiU5K_ZeKGUIyE4EINV1KlQy3VrLfTG2pF5xXoUr4R2RcXsNXaau" alt="Sara" class="w-10 h-10 rounded-full object-cover border-2 border-acid-yellow">
+                <span class="w-10 h-10 rounded-full bg-matte-black text-on-matte-black flex items-center justify-center border-2 border-acid-yellow font-label text-label-md tabular-nums">4+</span>
+              </div>
+              <span data-design-text-token="body-sm" class="text-body-sm text-on-acid-yellow">3 live now</span>
+            </div>
+          </article>
+
+          <!-- 2. Top-Middle White Card: Weekly Study Sync -->
+          <article class="col-span-7 bg-card-surface text-on-card-surface rounded-2xl p-2xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col justify-between gap-sm">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg">Weekly Study Sync</h2>
+              <span data-design-text-token="label-md" class="px-md py-xs rounded-full bg-sync-green-tint text-on-sync-green-tint font-label text-label-md tabular-nums">+17%</span>
+            </div>
+            <div class="flex items-end justify-between gap-lg">
+              <div>
+                <p data-design-text-token="metric-lg" class="font-metric text-metric-lg tabular-nums">12.4 hrs</p>
+                <p data-design-text-token="body-sm" class="text-body-sm text-text-secondary">Mon–Sun combined</p>
+              </div>
+              <!-- Smooth Black Wave Chart with Yellow Peak Fill -->
+              <svg class="w-40 h-16 overflow-visible" viewBox="0 0 160 64" fill="none" aria-label="Weekly study wave chart">
+                <defs>
+                  <linearGradient id="peakFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#E8F158" stop-opacity="0.65"></stop>
+                    <stop offset="100%" stop-color="#E8F158" stop-opacity="0"></stop>
+                  </linearGradient>
+                </defs>
+                <path d="M4 52 C28 48, 36 28, 56 32 C76 36, 86 10, 108 14 C128 18, 138 34, 156 22 L156 62 L4 62 Z" fill="url(#peakFill)"></path>
+                <path d="M4 52 C28 48, 36 28, 56 32 C76 36, 86 10, 108 14 C128 18, 138 34, 156 22" stroke="#141517" stroke-width="3" stroke-linecap="round"></path>
+                <circle cx="108" cy="14" r="5" fill="#E8F158" stroke="#141517" stroke-width="2.5"></circle>
+              </svg>
+            </div>
+          </article>
+
+          <!-- 3. Center-Left Large Dark Visual Hero Card -->
+          <article class="col-span-12 bg-matte-black text-on-matte-black rounded-2xl p-2xl relative overflow-hidden flex flex-col justify-between min-h-[340px]">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDAbU2NoQ3LP2mEevtFLdE0W8_7jucqpBY2QhR8oI6ZQMPx-EGmMHTsj-ewE4-nwNp2T3y1ySdVsuEJDD31P99P3ApDDIRwUZVP-fs_7RervbYjPNVNgGk3lkCpkW2EMeXYtRV2cecWWY9KH3O_NOcy2XETVec9BWmmcPfCqmwH374kvJdk9VmXw9jVA4FsxihJJRfMAVrW-aRL2eqtlqQbdXsauUnl0qLtV8igR8aRSBRtUkPwW1KtLz6y" alt="TOEIC Listening &amp; Reading 3D Arena" class="absolute inset-0 w-full h-full object-cover opacity-80">
+            <div class="absolute inset-0 bg-gradient-to-r from-matte-black via-matte-black/60 to-transparent"></div>
+
+            <!-- Top Floating Glassmorphic Pills -->
+            <div class="relative z-10 flex items-center justify-between gap-md">
+              <div class="flex items-center gap-sm">
+                <span class="px-md py-xs rounded-full bg-white/15 backdrop-blur-md border border-white/15 font-label text-label-md text-on-matte-black">
+                  Goal 750+
+                </span>
+                <span class="px-md py-xs rounded-full bg-white/15 backdrop-blur-md border border-white/15 font-label text-label-md text-acid-yellow">
+                  2x XP
+                </span>
+              </div>
+              <button type="button" class="inline-flex items-center gap-xs px-lg py-xs rounded-full bg-acid-yellow text-on-acid-yellow font-label text-label-md hover:bg-acid-yellow-soft transition-colors duration-state-change">
+                <span class="w-2 h-2 rounded-full bg-matte-black"></span>
+                <span>Start Boss Quest</span>
+              </button>
+            </div>
+
+            <!-- Center Title -->
+            <div class="relative z-10 max-w-md my-auto py-lg">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-acid-yellow uppercase tracking-wider">Featured Arena</span>
+              <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-matte-black mt-xs text-balance">
+                Arena 01: TOEIC Listening &amp; Reading
+              </h1>
+              <p data-design-text-token="body-sm" class="text-body-sm text-dark-muted mt-sm">
+                10 adaptive questions • Audio &amp; passage drills synced to mobile.
+              </p>
+            </div>
+
+            <!-- Bottom Quick-Mode Icons & Yellow Arrow CTA -->
+            <div class="relative z-10 flex items-center justify-between">
+              <div class="flex items-center gap-sm">
+                <span class="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/15 flex items-center justify-center text-on-matte-black" title="Listening">
+                  <span class="material-symbols-outlined text-title-md">headphones</span>
+                </span>
+                <span class="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/15 flex items-center justify-center text-on-matte-black" title="Reading">
+                  <span class="material-symbols-outlined text-title-md">menu_book</span>
+                </span>
+                <span class="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/15 flex items-center justify-center text-on-matte-black" title="Grammar">
+                  <span class="material-symbols-outlined text-title-md">spellcheck</span>
+                </span>
+              </div>
+              <a href="#arena" aria-label="Enter Arena 01" class="w-12 h-12 rounded-full bg-acid-yellow text-on-acid-yellow flex items-center justify-center hover:bg-acid-yellow-soft transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-headline-md">arrow_forward</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 4. Bottom-Left Card: Study Mode -->
+          <article class="col-span-6 bg-card-surface text-on-card-surface rounded-2xl p-2xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col justify-between gap-lg">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg">Study Mode</h2>
+            <div class="grid grid-cols-4 gap-sm">
+              <button type="button" class="flex flex-col items-center gap-xs group">
+                <span class="w-12 h-12 rounded-full bg-matte-black text-acid-yellow flex items-center justify-center">
+                  <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;">center_focus_strong</span>
+                </span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-card-surface">Focus</span>
+              </button>
+              <button type="button" class="flex flex-col items-center gap-xs group">
+                <span class="w-12 h-12 rounded-full bg-canvas-bg text-on-card-surface group-hover:bg-neutral-subtle flex items-center justify-center transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-lg">timer</span>
+                </span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Sprint 5m</span>
+              </button>
+              <button type="button" class="flex flex-col items-center gap-xs group">
+                <span class="w-12 h-12 rounded-full bg-canvas-bg text-on-card-surface group-hover:bg-neutral-subtle flex items-center justify-center transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-lg">assignment</span>
+                </span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Mock Test</span>
+              </button>
+              <button type="button" class="flex flex-col items-center gap-xs group">
+                <span class="w-12 h-12 rounded-full bg-canvas-bg text-on-card-surface group-hover:bg-neutral-subtle flex items-center justify-center transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-lg">add</span>
+                </span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">+ Custom</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- 5. Bottom-Middle Card: Quick Start -->
+          <article class="col-span-6 bg-card-surface text-on-card-surface rounded-2xl p-2xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col justify-between gap-md">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg">Quick Start</h2>
+            <div class="flex flex-col gap-sm">
+              <div class="flex items-center justify-between gap-md p-sm pl-lg rounded-full bg-canvas-bg">
+                <div>
+                  <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-card-surface">Daily Quest</p>
+                  <p data-design-text-token="label-md" class="text-label-md text-text-secondary">10 mixed items • +150 XP</p>
+                </div>
+                <button type="button" aria-label="Start Daily Quest" class="w-10 h-10 rounded-full bg-matte-black text-on-matte-black flex items-center justify-center shrink-0 hover:opacity-90">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-md p-sm pl-lg rounded-full bg-canvas-bg">
+                <div>
+                  <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-card-surface">Weakest Skill</p>
+                  <p data-design-text-token="label-md" class="text-label-md text-text-secondary">Writing &amp; Clauses • 64%</p>
+                </div>
+                <button type="button" aria-label="Practice Weakest Skill" class="w-10 h-10 rounded-full bg-matte-black text-on-matte-black flex items-center justify-center shrink-0 hover:opacity-90">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- 6. Right Column: Exam Modules (5 cols) -->
+        <section class="col-span-5 bg-card-surface text-on-card-surface rounded-2xl p-2xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col gap-xl">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg">Exam Modules</h2>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary tabular-nums">6 Quests</span>
+          </div>
+
+          <!-- Filter Pills -->
+          <div role="tablist" aria-label="Filter exam modules" class="flex flex-wrap items-center gap-sm">
+            <button role="tab" aria-selected="true" class="px-lg py-xs rounded-full bg-matte-black text-on-matte-black font-label text-label-md">All Skills</button>
+            <button role="tab" aria-selected="false" class="px-lg py-xs rounded-full bg-card-surface border border-outline-subtle text-text-secondary hover:text-on-card-surface font-label text-label-md">Listening</button>
+            <button role="tab" aria-selected="false" class="px-lg py-xs rounded-full bg-card-surface border border-outline-subtle text-text-secondary hover:text-on-card-surface font-label text-label-md">Reading</button>
+            <button role="tab" aria-selected="false" class="px-lg py-xs rounded-full bg-card-surface border border-outline-subtle text-text-secondary hover:text-on-card-surface font-label text-label-md">Grammar</button>
+          </div>
+
+          <!-- 2-Column Grid of 6 Module Cards -->
+          <div class="grid grid-cols-2 gap-lg flex-1">
+            <!-- Active Module 1 (Dark Olive-Black Gradient + Glowing Acid Yellow Play) -->
+            <article class="bg-gradient-to-br from-olive-dark-start to-olive-dark-end text-on-matte-black rounded-xl p-xl flex flex-col justify-between gap-lg">
+              <div class="flex items-start justify-between gap-sm">
+                <span class="px-sm py-xs rounded-full bg-white/10 font-label text-label-md text-acid-yellow">Listening</span>
+                <button type="button" aria-label="Play Part 1-2 Audio" class="w-10 h-10 rounded-full bg-acid-yellow text-on-acid-yellow flex items-center justify-center shadow-[0_0_16px_rgba(232,241,88,0.4)] shrink-0">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                </button>
+              </div>
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md">Part 1–2: Audio</h3>
+                <p data-design-text-token="body-sm" class="text-body-sm text-dark-muted mt-xs tabular-nums">78% • 12m left</p>
+              </div>
+            </article>
+
+            <!-- Active Module 2 (Dark Olive-Black Gradient + Glowing Acid Yellow Play) -->
+            <article class="bg-gradient-to-br from-olive-dark-start to-olive-dark-end text-on-matte-black rounded-xl p-xl flex flex-col justify-between gap-lg">
+              <div class="flex items-start justify-between gap-sm">
+                <span class="px-sm py-xs rounded-full bg-white/10 font-label text-label-md text-acid-yellow">Grammar</span>
+                <button type="button" aria-label="Play Part 5 Grammar" class="w-10 h-10 rounded-full bg-acid-yellow text-on-acid-yellow flex items-center justify-center shadow-[0_0_16px_rgba(232,241,88,0.4)] shrink-0">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                </button>
+              </div>
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md">Part 5: Grammar</h3>
+                <p data-design-text-token="body-sm" class="text-body-sm text-dark-muted mt-xs tabular-nums">62% • 8m left</p>
+              </div>
+            </article>
+
+            <!-- Upcoming Module 3 (Clean White Card + Gray Play) -->
+            <article class="bg-canvas-bg text-on-card-surface rounded-xl p-xl flex flex-col justify-between gap-lg">
+              <div class="flex items-start justify-between gap-sm">
+                <span class="px-sm py-xs rounded-full bg-card-surface font-label text-label-md text-text-secondary">Reading</span>
+                <button type="button" aria-label="Play Part 7 Passages" class="w-10 h-10 rounded-full bg-neutral-subtle text-on-card-surface flex items-center justify-center shrink-0 hover:bg-outline-subtle">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                </button>
+              </div>
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md">Part 7: Passages</h3>
+                <p data-design-text-token="body-sm" class="text-body-sm text-text-secondary mt-xs tabular-nums">15 quests • 20m</p>
+              </div>
+            </article>
+
+            <!-- Upcoming Module 4 -->
+            <article class="bg-canvas-bg text-on-card-surface rounded-xl p-xl flex flex-col justify-between gap-lg">
+              <div class="flex items-start justify-between gap-sm">
+                <span class="px-sm py-xs rounded-full bg-card-surface font-label text-label-md text-text-secondary">Writing</span>
+                <button type="button" aria-label="Play Exit Essay" class="w-10 h-10 rounded-full bg-neutral-subtle text-on-card-surface flex items-center justify-center shrink-0 hover:bg-outline-subtle">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                </button>
+              </div>
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md">Exit Essay Drill</h3>
+                <p data-design-text-token="body-sm" class="text-body-sm text-text-secondary mt-xs tabular-nums">8 prompts • 15m</p>
+              </div>
+            </article>
+
+            <!-- Upcoming Module 5 -->
+            <article class="bg-canvas-bg text-on-card-surface rounded-xl p-xl flex flex-col justify-between gap-lg">
+              <div class="flex items-start justify-between gap-sm">
+                <span class="px-sm py-xs rounded-full bg-card-surface font-label text-label-md text-text-secondary">Listening</span>
+                <button type="button" aria-label="Play Part 3-4 Talks" class="w-10 h-10 rounded-full bg-neutral-subtle text-on-card-surface flex items-center justify-center shrink-0 hover:bg-outline-subtle">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                </button>
+              </div>
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md">Part 3–4: Talks</h3>
+                <p data-design-text-token="body-sm" class="text-body-sm text-text-secondary mt-xs tabular-nums">10 quests • 14m</p>
+              </div>
+            </article>
+
+            <!-- Upcoming Module 6 -->
+            <article class="bg-canvas-bg text-on-card-surface rounded-xl p-xl flex flex-col justify-between gap-lg">
+              <div class="flex items-start justify-between gap-sm">
+                <span class="px-sm py-xs rounded-full bg-card-surface font-label text-label-md text-text-secondary">Grammar</span>
+                <button type="button" aria-label="Play Error Spotting" class="w-10 h-10 rounded-full bg-neutral-subtle text-on-card-surface flex items-center justify-center shrink-0 hover:bg-outline-subtle">
+                  <span class="material-symbols-outlined text-title-md" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+                </button>
+              </div>
+              <div>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md">Error Spotting</h3>
+                <p data-design-text-token="body-sm" class="text-body-sm text-text-secondary mt-xs tabular-nums">12 quests • 10m</p>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>
