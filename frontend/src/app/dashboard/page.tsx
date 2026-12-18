@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { useSync } from "@/context/SyncContext";
@@ -12,6 +13,7 @@ import {
   formatHoursMinutes,
   formatSessionDelta,
 } from "@/lib/format";
+import { getFrameMeta, resolveUserAvatar } from "@/lib/profile";
 
 interface DailyActivityItem {
   day: string;
@@ -179,11 +181,17 @@ export default function DashboardPage() {
             </span>
           </button>
 
-          <div className="flex items-center gap-sm pl-xs pr-xs lg:pr-md py-xs rounded-full bg-card-surface border border-outline-subtle">
+          <Link
+            href="/profile"
+            title="ตกแต่งโปรไฟล์และตั้งค่าคะแนนเป้าหมาย"
+            className="flex items-center gap-sm pl-xs pr-xs lg:pr-md py-xs rounded-full bg-card-surface border border-outline-subtle hover:border-acid-yellow/50 pill-interactive"
+          >
             <img
-              src="/images/avatar_1.png"
+              src={resolveUserAvatar(liveUser?.avatar_url)}
               alt={liveUser?.display_name || "Alex"}
-              className="w-8 h-8 rounded-full object-cover"
+              className={`w-8 h-8 rounded-full object-cover bg-canvas-bg ${
+                getFrameMeta(liveUser?.avatar_frame).compactRingClass
+              }`}
             />
             <span className="hidden lg:inline font-label text-label-md text-on-card-surface">
               {liveUser?.short_name || "Alex"}
@@ -191,7 +199,7 @@ export default function DashboardPage() {
             <span className="hidden lg:inline px-sm py-xs rounded-full bg-matte-black text-acid-yellow font-label text-label-md tabular-nums">
               Lv.{liveUser?.level ?? 14}
             </span>
-          </div>
+          </Link>
         </div>
       </header>
 

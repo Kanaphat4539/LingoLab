@@ -14,6 +14,34 @@ StudyMode = Literal[
     "boss_quest",
     "custom",
 ]
+AvatarFrameType = Literal["petrol", "acid_gold", "berry_flame", "emerald_sync"]
+BannerThemeType = Literal[
+    "winter_peak",
+    "petrol_aurora",
+    "crimson_arena",
+    "golden_mastery",
+]
+TitleBadgeType = Literal[
+    "toeic_challenger",
+    "grammar_tactician",
+    "listening_ace",
+    "reading_strategist",
+    "streak_guardian",
+    "exit_scholar",
+]
+MascotBuddyType = Literal["duo", "bear", "chibi"]
+
+
+class UpdateProfileRequest(BaseModel):
+    display_name: Optional[str] = Field(default=None, min_length=1, max_length=48)
+    short_name: Optional[str] = Field(default=None, min_length=1, max_length=20)
+    bio: Optional[str] = Field(default=None, max_length=140)
+    avatar_url: Optional[str] = Field(default=None, max_length=300)
+    avatar_frame: Optional[AvatarFrameType] = None
+    banner_theme: Optional[BannerThemeType] = None
+    title_badge: Optional[TitleBadgeType] = None
+    target_toeic: Optional[int] = Field(default=None, ge=400, le=990)
+    mascot_buddy: Optional[MascotBuddyType] = None
 
 
 class LoginRequest(BaseModel):

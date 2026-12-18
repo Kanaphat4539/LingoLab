@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { useSync } from "@/context/SyncContext";
@@ -8,6 +9,7 @@ import { useMascot } from "@/context/MascotContext";
 import { MascotAvatar } from "@/components/MascotCompanion";
 import { ActiveSessionSummary, apiFetch, UserProfile } from "@/lib/api";
 import { detectDeviceType, formatClock } from "@/lib/format";
+import { getFrameMeta, resolveUserAvatar } from "@/lib/profile";
 
 interface ExamModuleItem {
   id: string;
@@ -206,11 +208,19 @@ export default function HomePage() {
             </span>
             <span>{liveUser?.daily_streak ?? 7}d</span>
           </span>
-          <img
-            src="/images/avatar_1.png"
-            alt={liveUser?.display_name || "Learner"}
-            className="w-9 h-9 rounded-full object-cover border border-outline-subtle"
-          />
+          <Link
+            href="/profile"
+            aria-label="ตกแต่งโปรไฟล์"
+            className="rounded-full pill-interactive"
+          >
+            <img
+              src={resolveUserAvatar(liveUser?.avatar_url)}
+              alt={liveUser?.display_name || "Learner"}
+              className={`w-9 h-9 rounded-full object-cover bg-canvas-bg ${
+                getFrameMeta(liveUser?.avatar_frame).compactRingClass
+              }`}
+            />
+          </Link>
         </div>
       </header>
 
@@ -295,11 +305,23 @@ export default function HomePage() {
             </span>
           </button>
 
-          <div className="flex items-center gap-sm pl-xs pr-md py-xs rounded-full bg-card-surface border border-outline-subtle hover:border-slate-mid transition-colors">
+          <Link
+            href="/profile"
+            title="ตกแต่งการ์ดโปรไฟล์ของคุณ"
+            onMouseEnter={() =>
+              reactMascot(
+                "happy",
+                "คลิกเพื่อไปหน้า Profile Studio แต่งกรอบอวาตาร์และฉายาเท่ๆ กัน!"
+              )
+            }
+            className="flex items-center gap-sm pl-xs pr-md py-xs rounded-full bg-card-surface border border-outline-subtle hover:border-acid-yellow/50 transition-colors pill-interactive"
+          >
             <img
-              src="/images/avatar_1.png"
+              src={resolveUserAvatar(liveUser?.avatar_url)}
               alt={liveUser?.display_name || "Alex"}
-              className="w-8 h-8 rounded-full object-cover"
+              className={`w-8 h-8 rounded-full object-cover bg-canvas-bg ${
+                getFrameMeta(liveUser?.avatar_frame).compactRingClass
+              }`}
             />
             <span className="font-label text-label-md text-on-card-surface">
               {liveUser?.short_name || "Alex"}
@@ -307,7 +329,7 @@ export default function HomePage() {
             <span className="px-sm py-xs rounded-full bg-matte-black text-acid-yellow font-label text-label-md tabular-nums">
               Lv.{liveUser?.level ?? 14}
             </span>
-          </div>
+          </Link>
         </div>
       </header>
 

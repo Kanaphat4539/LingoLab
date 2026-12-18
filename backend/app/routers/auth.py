@@ -10,7 +10,13 @@ from app.core.security import (
     hash_password,
     verify_password,
 )
-from app.models.schemas import GoogleAuthRequest, LoginRequest, RegisterRequest
+from app.models.schemas import (
+    GoogleAuthRequest,
+    LoginRequest,
+    RegisterRequest,
+    UpdateProfileRequest,
+)
+from app.services.sync_manager import sync_manager
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -24,8 +30,13 @@ def serialize_user(user: dict[str, Any]) -> dict[str, Any]:
         "email": user["email"],
         "display_name": display_name,
         "short_name": user.get("short_name") or display_name.split(" ")[0],
-        "avatar_url": user.get("avatar_url")
-        or f"https://api.dicebear.com/9.x/notionists/svg?seed={display_name}&backgroundColor=e8f158",
+        "avatar_url": user.get("avatar_url") or "/images/avatar_1.png",
+        "bio": user.get("bio")
+        or "เก็บ XP ทุกวัน เป้าหมายพิชิต TOEIC & Exit Exam แบบซิงก์ทุกอุปกรณ์",
+        "avatar_frame": user.get("avatar_frame") or "acid_gold",
+        "banner_theme": user.get("banner_theme") or "winter_peak",
+        "title_badge": user.get("title_badge") or "toeic_challenger",
+        "mascot_buddy": user.get("mascot_buddy") or "duo",
         "level": int(user.get("level", 1)),
         "xp": int(user.get("xp", 0)),
         "daily_streak": int(user.get("daily_streak", 1)),
@@ -111,7 +122,12 @@ async def register(req: RegisterRequest) -> dict[str, Any]:
         "google_id": None,
         "display_name": display_name,
         "short_name": display_name.split(" ")[0],
-        "avatar_url": f"https://api.dicebear.com/9.x/notionists/svg?seed={display_name}&backgroundColor=e8f158",
+        "avatar_url": "/images/avatar_1.png",
+        "bio": "เก็บ XP ทุกวัน เป้าหมายพิชิต TOEIC & Exit Exam แบบซิงก์ทุกอุปกรณ์",
+        "avatar_frame": "acid_gold",
+        "banner_theme": "winter_peak",
+        "title_badge": "toeic_challenger",
+        "mascot_buddy": "duo",
         "level": 1,
         "xp": 0,
         "daily_streak": 1,
@@ -175,6 +191,80 @@ async def get_me(current_user: dict[str, Any] = Depends(get_current_user)) -> di
     active_session = await find_resumable_session(str(current_user["_id"]))
     return {
         "user": serialize_user(current_user),
+        "active_session": active_session,
+        "db_mode": db_state.mode,
+    }
+
+
+@router.patch("/profile")
+async def update_profile(
+    req: UpdateProfileRequest,
+    current_user: dict[str, Any] = Depends(get_current_user),
+) -> dict[str, Any]:
+    db = get_db()
+    user_id = str(current_user["_id"])
+    updates: dict[str, Any] = {}
+
+    if req.display_name is not None:
+        cleaned_name = req.display_name.strip()
+        if not cleaned_name:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="กรุณาระบุชื่อที่ใช้แสดง (Display Name)",
+            )
+        updates["display_name"] = cleaned_name
+        if req.short_name is None:
+            updates["short_name"] = cleaned_name.split(" ")[0][:20]
+
+    if req.short_name is not None and req.short_name.strip():
+        updates["short_name"] = req.short_name.strip()[:20]
+
+    if req.bio is not None:
+        updates["bio"] = req.bio.strip()
+
+    if req.avatar_url is not None and req.avatar_url.strip():
+        updates["avatar_url"] = req.avatar_url.strip()
+
+    if req.avatar_frame is not None:
+        updates["avatar_frame"] = req.avatar_frame
+
+    if req.banner_theme is not None:
+        updates["banner_theme"] = req.banner_theme
+
+    if req.title_badge is not None:
+        updates["title_badge"] = req.title_badge
+
+    if req.target_toeic is not None:
+        # Snap to 5-point TOEIC increments within 400..990
+        snapped = max(400, min(990, round(req.target_toeic / 5) * 5))
+        updates["target_toeic"] = snapped
+
+    if req.mascot_buddy is not None:
+        updates["mascot_buddy"] = req.mascot_buddy
+
+    if updates:
+        updates["updated_at"] = datetime.now(timezone.utc).isoformat()
+        await db.users.update_one({"_id": user_id}, {"$set": updates})
+
+    updated_user = await db.users.find_one({"_id": user_id}) or {
+        **current_user,
+        **updates,
+    }
+    serialized = serialize_user(updated_user)
+    active_session = await find_resumable_session(user_id)
+
+    await sync_manager.broadcast_to_user(
+        user_id,
+        {
+            "type": "profile_updated",
+            "user": serialized,
+            "active_session": active_session,
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        },
+    )
+
+    return {
+        "user": serialized,
         "active_session": active_session,
         "db_mode": db_state.mode,
     }

@@ -32,6 +32,11 @@ interface SyncContextValue {
     activeSession: ActiveSessionSummary | null,
     dbMode?: string
   ) => void;
+  updateLocalUser: (
+    user: UserProfile,
+    activeSession?: ActiveSessionSummary | null,
+    dbMode?: string
+  ) => void;
   refreshProfile: () => Promise<void>;
   sendWsHeartbeat: (payload: {
     session_id?: string;
@@ -77,6 +82,21 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
       setToken(newToken);
       setUser(newUser);
       setActiveSession(newActiveSession);
+      if (mode) setDbMode(mode);
+    },
+    []
+  );
+
+  const updateLocalUser = useCallback(
+    (
+      updatedUser: UserProfile,
+      updatedActiveSession?: ActiveSessionSummary | null,
+      mode?: string
+    ) => {
+      setUser(updatedUser);
+      if (updatedActiveSession !== undefined) {
+        setActiveSession(updatedActiveSession);
+      }
       if (mode) setDbMode(mode);
     },
     []
@@ -249,6 +269,7 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
         loadingAuth,
         deviceType,
         setAuthData,
+        updateLocalUser,
         refreshProfile,
         sendWsHeartbeat,
         logout,

@@ -6,6 +6,11 @@ import { usePathname } from "next/navigation";
 import { useSync } from "@/context/SyncContext";
 import { useMascot } from "@/context/MascotContext";
 import { FloatingMascotDock } from "@/components/MascotCompanion";
+import {
+  getFrameMeta,
+  getTitleBadgeMeta,
+  resolveUserAvatar,
+} from "@/lib/profile";
 
 const NAV_ITEMS = [
   {
@@ -31,6 +36,12 @@ const NAV_ITEMS = [
     label: "Mistake Review",
     icon: "fact_check",
     hoverSpeech: "ทบทวนข้อที่พลาด เพื่อจำกฎ Grammar & Listening ให้แม่นเป๊ะ!",
+  },
+  {
+    href: "/profile",
+    label: "Profile Studio",
+    icon: "person",
+    hoverSpeech: "แต่งการ์ดโปรไฟล์ เลือกกรอบอวาตาร์ ฉายา และเป้าหมายคะแนนสอบ!",
   },
 ];
 
@@ -90,15 +101,28 @@ export function AppShell({
     logout();
   };
 
+  const frameMeta = getFrameMeta(user?.avatar_frame);
+  const badgeMeta = getTitleBadgeMeta(user?.title_badge);
+
   const settingsMenuContent = (
     <>
-      <div className="flex flex-col gap-xs">
-        <p className="font-title text-label-lg text-on-card-surface">
-          {user?.display_name || "LingoLab Learner"}
-        </p>
-        <p className="text-label-md text-text-secondary truncate">
-          {user?.email}
-        </p>
+      <div className="flex items-center gap-sm">
+        <img
+          src={resolveUserAvatar(user?.avatar_url)}
+          alt={user?.display_name || "LingoLab Learner"}
+          className={`w-11 h-11 rounded-full object-cover bg-canvas-bg shrink-0 ${frameMeta.compactRingClass}`}
+        />
+        <div className="flex flex-col gap-0.5 min-w-0">
+          <p className="font-title text-label-lg text-on-card-surface truncate">
+            {user?.display_name || "LingoLab Learner"}
+          </p>
+          <p className="text-label-sm text-acid-yellow font-label truncate">
+            {badgeMeta.label}
+          </p>
+          <p className="text-label-sm text-text-secondary truncate">
+            {user?.email}
+          </p>
+        </div>
       </div>
       <div className="flex items-center justify-between text-label-md px-md py-xs rounded-full bg-canvas-bg">
         <span className="text-text-secondary">Realtime WS</span>
@@ -118,6 +142,16 @@ export function AppShell({
           {dbMode === "mongodb" ? "MongoDB" : "Local Store"}
         </span>
       </div>
+      <Link
+        href="/profile"
+        onClick={() => setShowSettings(false)}
+        className="w-full py-sm px-lg rounded-full bg-matte-black border border-slate-mid/50 text-on-matte-black font-label text-label-md pill-interactive hover:border-acid-yellow/50 flex items-center justify-center gap-xs"
+      >
+        <span className="material-symbols-outlined text-body-md text-acid-yellow">
+          person_edit
+        </span>
+        <span>ตกแต่งโปรไฟล์</span>
+      </Link>
       <button
         type="button"
         onClick={() => {
@@ -260,7 +294,7 @@ export function AppShell({
           aria-label="Mobile navigation"
           className={`lg:hidden fixed bottom-lg left-lg right-lg ${
             showSettings ? "z-[45]" : "z-30"
-          } bg-card-surface/95 backdrop-blur-md rounded-full px-xl py-sm shadow-[0_16px_36px_rgba(0,0,0,0.45)] border border-outline-subtle flex items-center justify-between max-w-[358px] mx-auto`}
+          } bg-card-surface/95 backdrop-blur-md rounded-full px-md py-sm shadow-[0_16px_36px_rgba(0,0,0,0.45)] border border-outline-subtle flex items-center justify-between max-w-[366px] mx-auto`}
         >
           {NAV_ITEMS.map((item) => {
             const active = pathname?.startsWith(item.href);

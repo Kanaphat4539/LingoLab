@@ -64,6 +64,21 @@ export interface UserProfile {
   display_name: string;
   short_name: string;
   avatar_url: string;
+  bio?: string;
+  avatar_frame?: "petrol" | "acid_gold" | "berry_flame" | "emerald_sync";
+  banner_theme?:
+    | "winter_peak"
+    | "petrol_aurora"
+    | "crimson_arena"
+    | "golden_mastery";
+  title_badge?:
+    | "toeic_challenger"
+    | "grammar_tactician"
+    | "listening_ace"
+    | "reading_strategist"
+    | "streak_guardian"
+    | "exit_scholar";
+  mascot_buddy?: "duo" | "bear" | "chibi";
   level: number;
   xp: number;
   daily_streak: number;
