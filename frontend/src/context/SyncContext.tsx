@@ -12,8 +12,8 @@ import { useRouter } from "next/navigation";
 import {
   ActiveSessionSummary,
   apiFetch,
+  getWsBaseUrl,
   UserProfile,
-  WS_BASE_URL,
 } from "@/lib/api";
 import { detectDeviceType } from "@/lib/format";
 
@@ -129,11 +129,12 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
     if (!token) return;
 
     let cancelled = false;
+    let pingInterval: ReturnType<typeof setInterval> | null = null;
 
     const connectWs = () => {
       if (cancelled) return;
       const dev = detectDeviceType();
-      const wsUrl = `${WS_BASE_URL}/ws/sync?token=${encodeURIComponent(
+      const wsUrl = `${getWsBaseUrl()}/ws/sync?token=${encodeURIComponent(
         token
       )}&device=${dev}`;
 
@@ -142,7 +143,19 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
         wsRef.current = ws;
 
         ws.onopen = () => {
-          if (!cancelled) setWsConnected(true);
+          if (!cancelled) {
+            setWsConnected(true);
+            if (pingInterval) clearInterval(pingInterval);
+            pingInterval = setInterval(() => {
+              if (
+                ws.readyState === WebSocket.OPEN &&
+                (typeof document === "undefined" ||
+                  document.visibilityState === "visible")
+              ) {
+                ws.send(JSON.stringify({ type: "ping" }));
+              }
+            }, 15000);
+          }
         };
 
         ws.onmessage = (event) => {
@@ -163,6 +176,10 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
         };
 
         ws.onclose = () => {
+          if (pingInterval) {
+            clearInterval(pingInterval);
+            pingInterval = null;
+          }
           if (!cancelled) {
             setWsConnected(false);
             reconnectTimerRef.current = setTimeout(connectWs, 3000);
@@ -179,15 +196,24 @@ export function SyncProvider({ children }: { children: React.ReactNode }) {
 
     connectWs();
 
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        refreshProfile();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
     return () => {
       cancelled = true;
+      document.removeEventListener("visibilitychange", handleVisibility);
+      if (pingInterval) clearInterval(pingInterval);
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
       if (wsRef.current) {
         wsRef.current.close();
         wsRef.current = null;
       }
     };
-  }, [token, deviceType]);
+  }, [token, deviceType, refreshProfile]);
 
   const sendWsHeartbeat = useCallback(
     (payload: {

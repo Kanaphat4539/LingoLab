@@ -1,8 +1,62 @@
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+export function getApiBaseUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (configured) {
+    if (configured === "same-origin" || configured === "/") {
+      return "";
+    }
+    return configured.replace(/\/+$/, "");
+  }
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1") {
+      return "http://localhost:8000";
+    }
+    // Same-origin routing on Vercel (Preview & Production) via Vercel Services rewrites
+    return "";
+  }
+  return process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "http://localhost:8000";
+}
 
-export const WS_BASE_URL =
-  process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:8000";
+export function getWsBaseUrl(): string {
+  const configured = process.env.NEXT_PUBLIC_WS_URL?.trim();
+  if (configured) {
+    if (configured === "same-origin" || configured === "/") {
+      if (typeof window !== "undefined") {
+        const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
+        return `${wsProto}//${window.location.host}`;
+      }
+      return "ws://localhost:3000";
+    }
+    return configured.replace(/\/+$/, "");
+  }
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1") {
+      return "ws://localhost:8000";
+    }
+    const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
+    return `${wsProto}//${window.location.host}`;
+  }
+  return "ws://localhost:8000";
+}
+
+export function resolveMediaUrl(mediaPath?: string | null): string {
+  if (!mediaPath) return "";
+  if (/^https?:\/\//i.test(mediaPath)) return mediaPath;
+  const normalized = mediaPath.startsWith("/") ? mediaPath : `/${mediaPath}`;
+  // Static /media/audio/* files exist in frontend/public/media/audio as well,
+  // so relative URLs work directly on Vercel CDN while getApiBaseUrl() also works locally.
+  if (normalized.startsWith("/media/")) {
+    const base = getApiBaseUrl();
+    return base ? `${base}${normalized}` : normalized;
+  }
+  return `${getApiBaseUrl()}${normalized}`;
+}
+
+export const API_BASE_URL = getApiBaseUrl();
+export const WS_BASE_URL = getWsBaseUrl();
 
 export interface UserProfile {
   id: string;
@@ -56,7 +110,7 @@ export async function apiFetch<T = unknown>(
     headers["Authorization"] = `Bearer ${storedToken}`;
   }
 
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await fetch(`${getApiBaseUrl()}${path}`, {
     ...options,
     headers,
   });

@@ -46,3 +46,21 @@ npm run dev
 1. เปิด `http://localhost:3000` บนหน้าต่างเบราว์เซอร์ปกติ (โหมด **Desktop**) แล้วเข้าด่าน `/arena`
 2. เปิด `http://localhost:3000/home` ในอีกหน้าต่างเบราว์เซอร์ แล้วบีบความกว้างหน้าจอให้แคบลง (`< 1024px` เพื่อจำลองโหมด **Mobile**)
 3. เมื่อทำข้อสอบหรือปล่อยเวลาเดินในหน้า `/arena` ทุกๆ 10 วินาที (หรือเมื่อกดตรวจคำตอบ) แถบเวลาเรียนและแบนเนอร์ **Resume Quest** ในหน้าจอมือถือจะอัปเดตตรงกันอัตโนมัติโดยไม่ต้องกด Refresh และหากพับหน้าจอ/สลับแท็บ ระบบ **Anti-AFK** จะหยุดเวลาให้อัตโนมัติ
+
+---
+
+## วิธี Deploy ขึ้น Vercel พร้อม MongoDB Atlas (Next.js + FastAPI ในโปรเจกต์เดียว)
+
+โปรเจกต์นี้ตั้งค่า **Vercel Services** ไว้ใน `vercel.json` เรียบร้อยแล้ว สามารถ Deploy ทั้ง **Next.js (`frontend`)** และ **FastAPI + WebSocket (`backend`)** ขึ้นไปรันภายใต้โดเมนเดียวกันบน Vercel ได้ทันที:
+
+1. **เตรียม MongoDB Atlas (เลือกวิธีใดวิธีหนึ่ง)**
+   - **ผ่าน Vercel Marketplace (แนะนำ):** ในหน้าโปรเจกต์บน Vercel เข้าแท็บ **Storage** → **Browse Marketplace** → เลือก **MongoDB Atlas** (ระบบจะผูกตัวแปร `MONGODB_URI` เข้ากับโปรเจกต์ให้อัตโนมัติ)
+   - **หรือสร้างบนเว็บ MongoDB Atlas เอง:** สร้าง Cluster (รองรับ Free Tier `M0`), ตั้งค่า **Network Access** เพิ่ม IP `0.0.0.0/0` (เพื่อให้ Vercel Functions เชื่อมต่อได้) แล้วคัดลอก Connection String (`mongodb+srv://...`)
+2. **ตั้งค่า Environment Variables บน Vercel** (Project Settings → Environment Variables)
+   - `MONGO_URI` (หรือ `MONGODB_URI` หากเชื่อมผ่าน Marketplace): `mongodb+srv://<user>:<password>@<cluster>.mongodb.net/?retryWrites=true&w=majority`
+   - `MONGO_DB_NAME`: `lingolab`
+   - `JWT_SECRET`: ตั้งเป็นคีย์สุ่มความยาวอย่างน้อย 32 ตัวอักษรสำหรับใช้งานจริง
+   - *(ไม่จำเป็นต้องตั้ง `NEXT_PUBLIC_API_URL` หรือ `NEXT_PUBLIC_WS_URL` เพราะบน Vercel ตัวเว็บจะเชื่อม `/api/*` และ `wss://<your-domain>/ws/sync` บนโดเมนเดียวกันให้อัตโนมัติ)*
+3. **Deploy ขึ้น Vercel**
+   - Push โค้ดขึ้น GitHub แล้วกด **Import Project** บน Vercel (**Root Directory** ให้ปล่อยเป็นค่าเริ่มต้น `.` ที่ระดับบนสุดของ Repo เพื่อให้ Vercel อ่านไฟล์ `vercel.json`)
+   - หลัง Deploy เสร็จ ทดสอบเปิด `https://<your-domain>.vercel.app/api/health` หากเชื่อมต่อสำเร็จจะแสดง `"db_mode": "mongodb"` และระบบจะ Seed โจทย์ข้อสอบชุดเริ่มต้นลง MongoDB Atlas ให้อัตโนมัติ

@@ -9,7 +9,7 @@ import React, {
   useState,
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { API_BASE_URL, apiFetch } from "@/lib/api";
+import { apiFetch, resolveMediaUrl } from "@/lib/api";
 import { useSync } from "@/context/SyncContext";
 import {
   getCharacterMeta,
@@ -627,7 +627,7 @@ function ArenaContent() {
         {currentQuestion.audio_url && (
           <audio
             ref={audioRef}
-            src={`${API_BASE_URL}${currentQuestion.audio_url}`}
+            src={resolveMediaUrl(currentQuestion.audio_url)}
             preload="auto"
           />
         )}

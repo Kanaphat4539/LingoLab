@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from typing import Any
 from fastapi import APIRouter, Query, WebSocket, WebSocketDisconnect
 
-from app.core.database import get_db
+from app.core.database import ensure_database_initialized, get_db
 from app.core.security import decode_access_token
 from app.routers.auth import find_resumable_session, serialize_user
 from app.services.sync_manager import sync_manager
@@ -21,6 +21,7 @@ async def websocket_sync_endpoint(
         await websocket.close(code=4001)
         return
 
+    await ensure_database_initialized()
     user_id = str(payload["sub"])
     device_type = "mobile" if device == "mobile" else "desktop"
     db = get_db()
@@ -50,13 +51,17 @@ async def websocket_sync_endpoint(
             action = msg.get("type")
 
             if action == "ping":
-                await websocket.send_json(
-                    {
-                        "type": "pong",
-                        "connected_devices": sync_manager.active_devices(user_id),
-                        "timestamp": datetime.now(timezone.utc).isoformat(),
-                    }
-                )
+                fresh_user = await db.users.find_one({"_id": user_id})
+                fresh_sess = await find_resumable_session(user_id)
+                pong_payload: dict[str, Any] = {
+                    "type": "pong",
+                    "connected_devices": sync_manager.active_devices(user_id),
+                    "active_session": fresh_sess,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                }
+                if fresh_user:
+                    pong_payload["user"] = serialize_user(fresh_user)
+                await websocket.send_json(pong_payload)
 
             elif action == "heartbeat":
                 session_id = msg.get("session_id")

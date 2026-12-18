@@ -1,0 +1,16 @@
+.git/
+.vercel/
+backend/.venv/
+backend/__pycache__/
+backend/**/__pycache__/
+backend/*.pyc
+backend/**/*.pyc
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/data/local_db.json
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env*.local
+designs/

@@ -4,5 +4,9 @@ __pycache__/
 node_modules/
 .next/
 out/
+.vercel/
+.env
 .env.local
+.env*.local
+backend/.env
 backend/data/local_db.json

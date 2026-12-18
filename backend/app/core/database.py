@@ -217,9 +217,11 @@ class DatabaseState:
     client: Optional[AsyncIOMotorClient] = None
     db: Any = None
     mode: str = "uninitialized"  # "mongodb" | "local_fallback"
+    seeded: bool = False
 
 
 db_state = DatabaseState()
+_init_lock = asyncio.Lock()
 
 
 async def connect_to_database() -> None:
@@ -228,6 +230,9 @@ async def connect_to_database() -> None:
             settings.MONGO_URI,
             serverSelectionTimeoutMS=5000,
             connectTimeoutMS=5000,
+            maxPoolSize=10,
+            minPoolSize=0,
+            maxIdleTimeMS=60000,
         )
         await client.admin.command("ping")
         motor_db: AsyncIOMotorDatabase = client[settings.MONGO_DB_NAME]
@@ -249,9 +254,25 @@ async def connect_to_database() -> None:
         )
 
 
+async def ensure_database_initialized() -> None:
+    if db_state.db is not None and db_state.seeded:
+        return
+    async with _init_lock:
+        if db_state.db is None:
+            await connect_to_database()
+        if not db_state.seeded:
+            from app.services.seed import seed_initial_data
+
+            await seed_initial_data()
+            db_state.seeded = True
+
+
 async def close_database() -> None:
     if db_state.client is not None:
         db_state.client.close()
+    db_state.client = None
+    db_state.db = None
+    db_state.seeded = False
 
 
 def get_db() -> Any:

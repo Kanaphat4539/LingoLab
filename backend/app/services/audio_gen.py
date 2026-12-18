@@ -55,4 +55,8 @@ def ensure_sample_audio_files(media_dir: Path) -> None:
     for filename, duration, freq in tracks:
         target = audio_dir / filename
         if not target.exists():
-            _generate_exam_chime_wav(target, duration_sec=duration, base_freq=freq)
+            try:
+                _generate_exam_chime_wav(target, duration_sec=duration, base_freq=freq)
+            except OSError:
+                # Ignore disk writes on read-only serverless filesystems (served statically via CDN/public)
+                break
