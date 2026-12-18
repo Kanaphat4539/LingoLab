@@ -27,3 +27,91 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Tactile Bento Card & Button Motivational Hover Micro-interactions */
+@layer components {
+  .bento-card-hover {
+    position: relative;
+    transition:
+      transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 180ms ease-out;
+  }
+
+  .bento-card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 38px rgba(10, 14, 18, 0.42), 0 0 0 1px rgba(252, 232, 184, 0.16);
+  }
+
+  .bento-card-hover:active {
+    transform: translateY(-1px) scale(0.995);
+  }
+
+  /* Directional warm sheen sweep on interactive hero & module cards */
+  .sheen-hover {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .sheen-hover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      115deg,
+      transparent 20%,
+      rgba(252, 232, 184, 0.1) 48%,
+      transparent 76%
+    );
+    transform: translateX(-120%);
+    transition: transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+
+  .sheen-hover:hover::after {
+    transform: translateX(120%);
+  }
+
+  /* Tactile pill & CTA lift */
+  .pill-interactive {
+    transition:
+      transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      box-shadow 180ms ease-out,
+      background-color 150ms ease-out,
+      border-color 150ms ease-out;
+  }
+
+  .pill-interactive:hover:not(:disabled) {
+    transform: translateY(-2px) scale(1.02);
+  }
+
+  .pill-interactive:active:not(:disabled) {
+    transform: translateY(0px) scale(0.97);
+  }
+
+  /* Mascot Stage & Hover Motivation Movement */
+  .mascot-stage {
+    transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), filter 220ms ease-out;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+  }
+
+  .mascot-stage:hover {
+    transform: translateY(-6px) scale(1.07) rotate(-2deg);
+    filter: drop-shadow(0 16px 24px rgba(252, 232, 184, 0.25));
+  }
+
+  .mascot-stage:active {
+    transform: translateY(-2px) scale(0.96) rotate(2deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bento-card-hover,
+  .pill-interactive,
+  .mascot-stage,
+  .sheen-hover::after {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}

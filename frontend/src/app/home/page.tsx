@@ -4,6 +4,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { useSync } from "@/context/SyncContext";
+import { useMascot } from "@/context/MascotContext";
+import { MascotAvatar } from "@/components/MascotCompanion";
 import { ActiveSessionSummary, apiFetch, UserProfile } from "@/lib/api";
 import { detectDeviceType, formatClock } from "@/lib/format";
 
@@ -37,9 +39,26 @@ interface HubPayload {
 
 type StudyModeKey = "focus" | "sprint_5m" | "mock_test" | "custom";
 
+const SKILL_HOVER_PROMPTS: Record<string, string> = {
+  listening:
+    "ซ้อมพาร์ทฟัง! จับ Keyword คำถามตัวแรกให้ทัน ปรับสปีดเสียงใน Arena ได้ด้วยนะ!",
+  reading:
+    "พาร์ทอ่าน Part 7! สแกนหาคำสำคัญที่ไฮไลต์ไว้ จะประหยัดเวลาทำข้อสอบได้เพียบ!",
+  grammar:
+    "เก็บแต้ม Grammar ไวสุด! ดูโครงสร้างหน้า-หลังช่องว่าง ลุยด่านนี้กันเลย!",
+  writing:
+    "อัปสกิล Writing & Clauses สำหรับ Exit Exam! พี่หมีเตรียมคำอธิบายละเอียดไว้ให้แล้ว!",
+};
+
 export default function HomePage() {
   const router = useRouter();
   const { user, activeSession, wsConnected, loadingAuth } = useSync();
+  const {
+    reactMascot,
+    triggerCheer,
+    triggerExamTip,
+    setShowSheetModal,
+  } = useMascot();
 
   const [hub, setHub] = useState<HubPayload | null>(null);
   const [selectedMode, setSelectedMode] = useState<StudyModeKey>("focus");
@@ -87,6 +106,10 @@ export default function HomePage() {
   }) => {
     if (startingQuest) return;
     setStartingQuest(true);
+    reactMascot("happy", "ลุยด่านกันเลย! คู่หูตามไปเชียร์ในสนาม Arena แล้ว!", {
+      subLabel: "Quest Launching",
+      burst: true,
+    });
     try {
       const modeToUse = opts.mode || selectedMode;
       const count =
@@ -123,15 +146,36 @@ export default function HomePage() {
     id: StudyModeKey;
     label: string;
     icon: string;
+    speech: string;
   }[] = [
-    { id: "focus", label: "Focus", icon: "center_focus_strong" },
-    { id: "sprint_5m", label: "Sprint 5m", icon: "timer" },
-    { id: "mock_test", label: "Mock Test", icon: "assignment" },
-    { id: "custom", label: `+ Custom (${customCount})`, icon: "add" },
+    {
+      id: "focus",
+      label: "Focus",
+      icon: "center_focus_strong",
+      speech: "โหมด Focus (8 ข้อ): ค่อยๆ วิเคราะห์โจทย์พร้อมคำอธิบายแบบละเอียด!",
+    },
+    {
+      id: "sprint_5m",
+      label: "Sprint 5m",
+      icon: "timer",
+      speech: "โหมด Sprint 5 นาที (5 ข้อ): เหมาะมากเวลาว่างสั้นๆ บนมือถือ!",
+    },
+    {
+      id: "mock_test",
+      label: "Mock Test",
+      icon: "assignment",
+      speech: "โหมด Mock Test (12 ข้อ): จำลองสนามสอบจริง วัดความอึดและความแม่น!",
+    },
+    {
+      id: "custom",
+      label: `+ Custom (${customCount})`,
+      icon: "add",
+      speech: "โหมด Custom: เลือกจำนวนข้อที่อยากซ้อมเองตามใจชอบเลย!",
+    },
   ];
 
   return (
-    <AppShell>
+    <AppShell skillContext={skillFilter}>
       {/* Mobile Compact Top Sync Header (< lg) */}
       <header className="flex lg:hidden items-center justify-between gap-sm">
         <div className="flex items-center gap-sm">
@@ -156,19 +200,16 @@ export default function HomePage() {
         </div>
 
         <div className="flex items-center gap-sm">
-          <span className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-acid-yellow text-on-acid-yellow font-label text-label-md tabular-nums">
+          <span className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-berry text-on-berry font-label text-label-md tabular-nums">
             <span className="material-symbols-outlined icon-filled text-body-md">
               local_fire_department
             </span>
             <span>{liveUser?.daily_streak ?? 7}d</span>
           </span>
           <img
-            src={
-              liveUser?.avatar_url ||
-              "https://api.dicebear.com/9.x/notionists/svg?seed=AlexChen&backgroundColor=e8f158"
-            }
+            src="/images/avatar_1.png"
             alt={liveUser?.display_name || "Learner"}
-            className="w-9 h-9 rounded-full object-cover border border-outline-subtle bg-acid-yellow"
+            className="w-9 h-9 rounded-full object-cover border border-outline-subtle"
           />
         </div>
       </header>
@@ -176,7 +217,15 @@ export default function HomePage() {
       {/* Desktop Top Bar (lg+) */}
       <header className="hidden lg:flex items-center justify-between gap-xl">
         {/* Live Sync Timer */}
-        <div className="flex items-center gap-md">
+        <div
+          onMouseEnter={() =>
+            reactMascot(
+              "happy",
+              "เวลาเรียนวันนี้ซิงก์อัตโนมัติทั้งบน Desktop และ Mobile เลยนะ!"
+            )
+          }
+          className="flex items-center gap-md cursor-default"
+        >
           <div className="flex items-baseline gap-sm">
             <span className="font-metric text-headline-md text-on-card-surface tabular-nums">
               {formatClock(liveUser?.today_sec ?? 1125)}
@@ -185,7 +234,7 @@ export default function HomePage() {
           </div>
           <span
             role="status"
-            className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-sync-green-tint text-on-sync-green-tint font-label"
+            className="inline-flex items-center gap-xs px-md py-xs rounded-full bg-sync-green-tint border border-sync-green/30 text-on-sync-green-tint font-label pill-interactive"
           >
             <span
               className={`w-2 h-2 rounded-full bg-sync-green ${
@@ -198,10 +247,10 @@ export default function HomePage() {
 
         {/* Center Pill Search Bar */}
         <div className="flex-1 max-w-md">
-          <label className="relative flex items-center">
+          <label className="relative flex items-center group">
             <span
               aria-hidden="true"
-              className="material-symbols-outlined text-title-md text-text-secondary absolute left-lg"
+              className="material-symbols-outlined text-title-md text-text-secondary group-focus-within:text-acid-yellow absolute left-lg transition-colors"
             >
               search
             </span>
@@ -210,7 +259,7 @@ export default function HomePage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search TOEIC parts, grammar, exit quests..."
-              className="w-full rounded-full bg-card-surface border border-outline-subtle pl-4xl pr-xl py-sm text-body-md text-on-card-surface placeholder:text-text-secondary focus:border-matte-black focus:outline-none"
+              className="w-full rounded-full bg-card-surface border border-outline-subtle hover:border-slate-mid pl-4xl pr-xl py-sm text-body-md text-on-card-surface placeholder:text-text-secondary focus:border-acid-yellow focus:outline-none transition-colors"
             />
           </label>
         </div>
@@ -222,33 +271,35 @@ export default function HomePage() {
             onClick={() => router.push("/dashboard")}
             aria-label="Sync Telemetry"
             title="View Cross-Device Sync Telemetry"
-            className="w-10 h-10 rounded-full bg-card-surface border border-outline-subtle text-on-card-surface flex items-center justify-center relative hover:bg-neutral-subtle transition-colors duration-state-change"
+            className="w-10 h-10 rounded-full bg-card-surface border border-outline-subtle text-on-card-surface flex items-center justify-center relative hover:bg-neutral-subtle hover:border-acid-yellow/40 pill-interactive"
           >
             <span className="material-symbols-outlined text-title-md">
               notifications
             </span>
             {liveActiveSession && (
-              <span className="w-2 h-2 rounded-full bg-error-red absolute top-2 right-2" />
+              <span className="w-2 h-2 rounded-full bg-berry-soft animate-ping absolute top-2 right-2" />
             )}
           </button>
 
-          <span className="inline-flex items-center gap-xs px-lg py-sm rounded-full bg-acid-yellow text-on-acid-yellow font-label">
-            <span className="material-symbols-outlined icon-filled text-title-md">
+          <button
+            type="button"
+            onClick={triggerCheer}
+            title="คลิกเพื่อให้คู่หูเชียร์ Daily Streak!"
+            className="inline-flex items-center gap-xs px-lg py-sm rounded-full bg-berry text-on-berry font-label shadow-[0_6px_16px_rgba(150,41,28,0.38)] pill-interactive hover:bg-berry-soft"
+          >
+            <span className="material-symbols-outlined icon-filled text-title-md text-acid-yellow">
               local_fire_department
             </span>
             <span className="text-label-md tabular-nums">
               {liveUser?.daily_streak ?? 7} Days
             </span>
-          </span>
+          </button>
 
-          <div className="flex items-center gap-sm pl-xs pr-md py-xs rounded-full bg-card-surface border border-outline-subtle">
+          <div className="flex items-center gap-sm pl-xs pr-md py-xs rounded-full bg-card-surface border border-outline-subtle hover:border-slate-mid transition-colors">
             <img
-              src={
-                liveUser?.avatar_url ||
-                "https://api.dicebear.com/9.x/notionists/svg?seed=AlexChen&backgroundColor=e8f158"
-              }
+              src="/images/avatar_1.png"
               alt={liveUser?.display_name || "Alex"}
-              className="w-8 h-8 rounded-full object-cover bg-acid-yellow"
+              className="w-8 h-8 rounded-full object-cover"
             />
             <span className="font-label text-label-md text-on-card-surface">
               {liveUser?.short_name || "Alex"}
@@ -260,11 +311,21 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Live Cross-Device Resume Banner (Shows whenever a quest is in progress on Desktop or Mobile!) */}
+      {/* Live Cross-Device Resume Banner */}
       {liveActiveSession && (
-        <section className="bg-matte-black text-on-matte-black rounded-2xl px-xl py-lg flex flex-wrap items-center justify-between gap-md border border-acid-yellow/40 shadow-[0_8px_24px_rgba(20,21,23,0.08)]">
+        <section
+          onMouseEnter={() =>
+            reactMascot(
+              "encourage",
+              `มีด่าน "${liveActiveSession.title}" ทำค้างไว้ที่ข้อ ${
+                liveActiveSession.current_index + 1
+              } กด Resume ลุยต่อได้ทันทีเลย!`
+            )
+          }
+          className="bg-gradient-to-r from-matte-black via-olive-dark-end to-berry/40 text-on-matte-black rounded-2xl px-xl py-lg flex flex-wrap items-center justify-between gap-md border border-acid-yellow/45 shadow-[0_12px_28px_rgba(0,0,0,0.3)] bento-card-hover"
+        >
           <div className="flex items-center gap-md">
-            <span className="w-10 h-10 rounded-full bg-acid-yellow text-on-acid-yellow flex items-center justify-center shrink-0">
+            <span className="w-11 h-11 rounded-full bg-acid-yellow text-on-acid-yellow flex items-center justify-center shrink-0">
               <span className="material-symbols-outlined icon-filled text-title-md">
                 {liveActiveSession.device_type === "mobile"
                   ? "smartphone"
@@ -294,7 +355,7 @@ export default function HomePage() {
             onClick={() =>
               router.push(`/arena?session_id=${liveActiveSession.id}`)
             }
-            className="inline-flex items-center gap-xs px-xl py-sm rounded-full bg-acid-yellow text-on-acid-yellow font-label text-label-lg hover:bg-acid-yellow-soft transition-colors duration-state-change"
+            className="inline-flex items-center gap-xs px-xl py-sm rounded-full bg-berry text-on-berry border border-acid-yellow/40 font-label text-label-lg hover:bg-berry-soft pill-interactive shadow-[0_6px_18px_rgba(150,41,28,0.4)]"
           >
             <span>Resume Quest</span>
             <span className="material-symbols-outlined text-title-md">
@@ -317,15 +378,16 @@ export default function HomePage() {
               type="button"
               onClick={() => {
                 setSelectedMode(m.id);
+                reactMascot("happy", m.speech);
                 if (m.id === "custom") setShowCustomModal((v) => !v);
               }}
-              className="flex flex-col items-center gap-xs shrink-0"
+              className="flex flex-col items-center gap-xs shrink-0 pill-interactive"
             >
               <span
                 className={
                   active
-                    ? "w-14 h-14 rounded-full bg-matte-black text-acid-yellow flex items-center justify-center"
-                    : "w-14 h-14 rounded-full bg-card-surface text-on-card-surface shadow-[0_4px_12px_rgba(20,21,23,0.04)] flex items-center justify-center"
+                    ? "w-14 h-14 rounded-full bg-matte-black text-acid-yellow border border-acid-yellow/50 flex items-center justify-center"
+                    : "w-14 h-14 rounded-full bg-card-surface border border-outline-subtle text-on-card-surface flex items-center justify-center"
                 }
               >
                 <span
@@ -338,7 +400,7 @@ export default function HomePage() {
               </span>
               <span
                 className={`font-label text-label-md ${
-                  active ? "text-on-card-surface" : "text-text-secondary"
+                  active ? "text-acid-yellow" : "text-text-secondary"
                 }`}
               >
                 {m.id === "custom" ? "+ Custom" : m.label}
@@ -349,7 +411,7 @@ export default function HomePage() {
       </section>
 
       {showCustomModal && (
-        <div className="bg-card-surface border border-outline-subtle rounded-xl p-lg flex flex-wrap items-center justify-between gap-md">
+        <div className="bg-card-surface border border-acid-yellow/40 rounded-xl p-lg flex flex-wrap items-center justify-between gap-md animate-bubble-pop">
           <span className="font-label text-label-lg">
             Custom Quest Length: {customCount} Questions
           </span>
@@ -361,8 +423,8 @@ export default function HomePage() {
                 onClick={() => setCustomCount(cnt)}
                 className={
                   customCount === cnt
-                    ? "px-md py-xs rounded-full bg-matte-black text-acid-yellow font-label text-label-md"
-                    : "px-md py-xs rounded-full bg-canvas-bg text-on-card-surface font-label text-label-md"
+                    ? "px-md py-xs rounded-full bg-matte-black text-acid-yellow font-label text-label-md pill-interactive"
+                    : "px-md py-xs rounded-full bg-canvas-bg text-on-card-surface font-label text-label-md pill-interactive"
                 }
               >
                 {cnt} Qs
@@ -371,7 +433,7 @@ export default function HomePage() {
             <button
               type="button"
               onClick={() => launchQuest({ mode: "custom" })}
-              className="px-lg py-xs rounded-full bg-acid-yellow text-on-acid-yellow font-label text-label-md"
+              className="px-lg py-xs rounded-full bg-berry text-on-berry font-label text-label-md pill-interactive"
             >
               Start Custom
             </button>
@@ -383,105 +445,18 @@ export default function HomePage() {
       <main className="grid grid-cols-1 lg:grid-cols-12 gap-lg lg:gap-xl items-stretch flex-1">
         {/* Left & Center Columns (7 cols on Desktop) */}
         <div className="lg:col-span-7 flex flex-col lg:grid lg:grid-cols-12 gap-lg lg:gap-xl">
-          {/* Featured Arena Dark Visual Hero Card (Shows top on Mobile, center on Desktop via order) */}
-          <article className="order-1 lg:order-3 lg:col-span-12 bg-matte-black text-on-matte-black rounded-2xl p-xl lg:p-2xl relative overflow-hidden flex flex-col justify-between min-h-[240px] lg:min-h-[340px]">
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_82%_40%,rgba(232,241,88,0.28),transparent_52%),radial-gradient(circle_at_60%_90%,rgba(255,255,255,0.08),transparent_45%)]" />
-            <div className="hidden sm:flex absolute right-8 top-1/2 -translate-y-1/2 w-48 h-48 rounded-full border border-acid-yellow/25 items-center justify-center pointer-events-none">
-              <div className="w-32 h-32 rounded-full bg-acid-yellow/10 border border-acid-yellow/40 flex items-center justify-center">
-                <span className="material-symbols-outlined icon-filled text-[54px] text-acid-yellow">
-                  graphic_eq
-                </span>
-              </div>
-            </div>
-            <div className="absolute inset-0 bg-gradient-to-r from-matte-black via-matte-black/70 to-transparent" />
-
-            {/* Top Floating Glassmorphic Pills */}
-            <div className="relative z-10 flex items-center justify-between gap-md">
-              <div className="flex items-center gap-xs lg:gap-sm">
-                <span className="px-md py-xs rounded-full bg-white/15 backdrop-blur-md border border-white/15 font-label text-label-md text-on-matte-black">
-                  Goal {liveUser?.target_toeic ?? 750}+
-                </span>
-                <span className="px-md py-xs rounded-full bg-white/15 backdrop-blur-md border border-white/15 font-label text-label-md text-acid-yellow">
-                  2x XP
-                </span>
-              </div>
-              <button
-                type="button"
-                disabled={startingQuest}
-                onClick={() => launchQuest({ mode: "boss_quest" })}
-                className="inline-flex items-center gap-xs px-lg py-xs rounded-full bg-acid-yellow text-on-acid-yellow font-label text-label-md hover:bg-acid-yellow-soft transition-colors duration-state-change"
-              >
-                <span className="w-2 h-2 rounded-full bg-matte-black" />
-                <span>Start Boss Quest</span>
-              </button>
-            </div>
-
-            {/* Center Title */}
-            <div className="relative z-10 max-w-md my-auto py-md lg:py-lg">
-              <span className="font-label text-label-md text-acid-yellow uppercase tracking-wider">
-                Featured Arena
-              </span>
-              <h1 className="font-headline text-headline-md lg:text-headline-lg text-on-matte-black mt-xs">
-                Arena 01: TOEIC Listening &amp; Reading
-              </h1>
-              <p className="text-body-sm text-dark-muted mt-xs lg:mt-sm">
-                Adaptive questions • Audio &amp; passage drills synced to
-                mobile.
-              </p>
-            </div>
-
-            {/* Bottom Quick-Mode Icons & Yellow Arrow CTA */}
-            <div className="relative z-10 flex items-center justify-between">
-              <div className="flex items-center gap-sm">
-                <button
-                  type="button"
-                  onClick={() => launchQuest({ skill: "listening" })}
-                  className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/15 hover:bg-white/25 flex items-center justify-center text-on-matte-black transition-colors duration-state-change"
-                  title="Practice Listening"
-                >
-                  <span className="material-symbols-outlined text-title-md">
-                    headphones
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => launchQuest({ skill: "reading" })}
-                  className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/15 hover:bg-white/25 flex items-center justify-center text-on-matte-black transition-colors duration-state-change"
-                  title="Practice Reading"
-                >
-                  <span className="material-symbols-outlined text-title-md">
-                    menu_book
-                  </span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => launchQuest({ skill: "grammar" })}
-                  className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/15 hover:bg-white/25 flex items-center justify-center text-on-matte-black transition-colors duration-state-change"
-                  title="Practice Grammar"
-                >
-                  <span className="material-symbols-outlined text-title-md">
-                    spellcheck
-                  </span>
-                </button>
-              </div>
-              <button
-                type="button"
-                disabled={startingQuest}
-                onClick={() => launchQuest({ mode: "boss_quest" })}
-                aria-label="Enter Arena 01"
-                className="w-11 h-11 lg:w-12 lg:h-12 rounded-full bg-acid-yellow text-on-acid-yellow flex items-center justify-center hover:bg-acid-yellow-soft transition-colors duration-state-change"
-              >
-                <span className="material-symbols-outlined text-headline-md">
-                  arrow_forward
-                </span>
-              </button>
-            </div>
-          </article>
-
-          {/* Study Squad + Weekly Study Sync Row (2-col on mobile, 5+7 cols on desktop) */}
+          {/* 1 & 2. Study Squad + Weekly Study Sync Row */}
           <div className="order-2 lg:order-1 lg:col-span-12 grid grid-cols-2 lg:grid-cols-12 gap-md lg:gap-xl">
-            {/* 1. Top-Left Yellow Gradient Card: Study Squad */}
-            <article className="col-span-1 lg:col-span-5 bg-gradient-to-br from-acid-yellow-soft to-acid-yellow text-on-acid-yellow rounded-xl lg:rounded-2xl p-lg lg:p-2xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col justify-between gap-md lg:gap-lg">
+            {/* 1. Top-Left Warm Cream-Gold Gradient Card: Study Squad */}
+            <article
+              onMouseEnter={() =>
+                reactMascot(
+                  "happy",
+                  "เพื่อนๆ ใน Study Squad กำลังซ้อมสดอยู่ 3 คน! เข้าไปทำคะแนนแซงกันเลย!"
+                )
+              }
+              className="col-span-1 lg:col-span-5 bg-gradient-to-br from-acid-yellow-soft to-acid-yellow text-on-acid-yellow rounded-xl lg:rounded-2xl p-lg lg:p-2xl shadow-[0_10px_28px_rgba(0,0,0,0.22)] flex flex-col justify-between gap-md lg:gap-lg bento-card-hover sheen-hover"
+            >
               <div className="flex items-center justify-between">
                 <h2 className="font-title text-title-md lg:text-title-lg">
                   Study Squad
@@ -495,32 +470,45 @@ export default function HomePage() {
               <div className="flex items-center justify-between gap-md">
                 <div className="flex items-center -space-x-2 lg:-space-x-3">
                   <img
-                    src="https://api.dicebear.com/9.x/notionists/svg?seed=Maya&backgroundColor=ffffff"
+                    src="/images/avatar_2.png"
                     alt="Maya"
-                    className="w-8 h-8 lg:w-10 lg:h-10 rounded-full object-cover border-2 border-acid-yellow bg-card-surface"
+                    className="w-8 h-8 lg:w-10 lg:h-10 rounded-full object-cover border-2 border-acid-yellow hover:scale-110 hover:z-10 transition-transform"
                   />
                   <img
-                    src="https://api.dicebear.com/9.x/notionists/svg?seed=Kenji&backgroundColor=ffffff"
+                    src="/images/avatar_3.png"
                     alt="Kenji"
-                    className="w-8 h-8 lg:w-10 lg:h-10 rounded-full object-cover border-2 border-acid-yellow bg-card-surface"
+                    className="w-8 h-8 lg:w-10 lg:h-10 rounded-full object-cover border-2 border-acid-yellow hover:scale-110 hover:z-10 transition-transform"
                   />
                   <img
-                    src="https://api.dicebear.com/9.x/notionists/svg?seed=Sara&backgroundColor=ffffff"
+                    src="/images/avatar_4.png"
                     alt="Sara"
-                    className="hidden sm:block w-8 h-8 lg:w-10 lg:h-10 rounded-full object-cover border-2 border-acid-yellow bg-card-surface"
+                    className="hidden sm:block w-8 h-8 lg:w-10 lg:h-10 rounded-full object-cover border-2 border-acid-yellow hover:scale-110 hover:z-10 transition-transform"
                   />
                   <span className="w-8 h-8 lg:w-10 lg:h-10 rounded-full bg-matte-black text-on-matte-black flex items-center justify-center border-2 border-acid-yellow font-label text-label-md tabular-nums">
                     4+
                   </span>
                 </div>
-                <span className="hidden sm:inline text-body-sm text-on-acid-yellow">
+                <span className="hidden sm:inline text-body-sm font-label text-on-acid-yellow">
                   3 live now
                 </span>
               </div>
             </article>
 
-            {/* 2. Top-Middle White Card: Weekly Study Sync */}
-            <article className="col-span-1 lg:col-span-7 bg-card-surface text-on-card-surface rounded-xl lg:rounded-2xl p-lg lg:p-2xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col justify-between gap-sm">
+            {/* 2. Top-Middle Dark Slate Card: Weekly Study Sync */}
+            <article
+              onMouseEnter={() =>
+                reactMascot(
+                  "encourage",
+                  `สัปดาห์นี้สะสมเวลาเรียนได้ ${
+                    hub?.weekly_hours ?? 12.4
+                  } ชั่วโมง โตขึ้น +${
+                    hub?.weekly_growth_pct ?? 17
+                  }% สม่ำเสมอสุดๆ!`
+                )
+              }
+              onClick={() => router.push("/dashboard")}
+              className="cursor-pointer col-span-1 lg:col-span-7 bg-card-surface border border-outline-subtle/70 text-on-card-surface rounded-xl lg:rounded-2xl p-lg lg:p-2xl shadow-[0_10px_28px_rgba(0,0,0,0.22)] flex flex-col justify-between gap-sm bento-card-hover"
+            >
               <div className="flex items-center justify-between">
                 <h2 className="font-title text-label-md lg:text-title-lg text-text-secondary lg:text-on-card-surface">
                   Weekly Study Sync
@@ -538,7 +526,7 @@ export default function HomePage() {
                     Mon–Sun combined
                   </p>
                 </div>
-                {/* Smooth Black Wave Chart with Yellow Peak Fill */}
+                {/* Smooth Cream Wave Chart with Wish Steel Fill & Berry Node */}
                 <svg
                   className="hidden lg:block w-40 h-16 overflow-visible"
                   viewBox="0 0 160 64"
@@ -549,10 +537,10 @@ export default function HomePage() {
                     <linearGradient id="peakFill" x1="0" y1="0" x2="0" y2="1">
                       <stop
                         offset="0%"
-                        stopColor="#E8F158"
-                        stopOpacity="0.65"
+                        stopColor="#5B8498"
+                        stopOpacity="0.55"
                       />
-                      <stop offset="100%" stopColor="#E8F158" stopOpacity="0" />
+                      <stop offset="100%" stopColor="#5B8498" stopOpacity="0" />
                     </linearGradient>
                   </defs>
                   <path
@@ -561,7 +549,7 @@ export default function HomePage() {
                   />
                   <path
                     d="M4 52 C28 48, 36 28, 56 32 C76 36, 86 10, 108 14 C128 18, 138 34, 156 22"
-                    stroke="#141517"
+                    stroke="#FCE8B8"
                     strokeWidth="3"
                     strokeLinecap="round"
                   />
@@ -569,8 +557,8 @@ export default function HomePage() {
                     cx="108"
                     cy="14"
                     r="5"
-                    fill="#E8F158"
-                    stroke="#141517"
+                    fill="#96291C"
+                    stroke="#F3F4F6"
                     strokeWidth="2.5"
                   />
                 </svg>
@@ -578,11 +566,145 @@ export default function HomePage() {
             </article>
           </div>
 
+          {/* 3. Featured Arena Snowy Mountain Hero Card + Interactive Mascot Companion */}
+          <article
+            onMouseEnter={() =>
+              reactMascot(
+                "happy",
+                "ด่านแนะนำวันนี้! Arena 01 ได้ XP คูณ 2 ทั้งพาร์ทฟังและอ่าน พร้อมลุยไหม?"
+              )
+            }
+            className="order-1 lg:order-3 lg:col-span-12 bg-matte-black text-on-matte-black rounded-2xl p-xl lg:p-2xl relative overflow-hidden flex flex-col justify-between min-h-[260px] lg:min-h-[345px] border border-slate-mid/40 shadow-[0_16px_38px_rgba(24,79,97,0.3)] bento-card-hover sheen-hover group"
+          >
+            <img
+              src="/images/winter-hero.png"
+              alt="Snowy mountain sunrise arena backdrop"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-75 transition-transform duration-700 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-matte-black/95 via-matte-black/80 to-matte-black/45" />
+
+            {/* Top Floating Glassmorphic Pills */}
+            <div className="relative z-10 flex items-center justify-between gap-md">
+              <div className="flex items-center gap-xs lg:gap-sm">
+                <span className="px-md py-xs rounded-full bg-matte-black/70 backdrop-blur-md border border-white/15 font-label text-label-md text-on-matte-black">
+                  Goal {liveUser?.target_toeic ?? 750}+
+                </span>
+                <span className="px-md py-xs rounded-full bg-matte-black/70 backdrop-blur-md border border-white/15 font-label text-label-md text-acid-yellow">
+                  2x XP
+                </span>
+              </div>
+              <button
+                type="button"
+                disabled={startingQuest}
+                onClick={() => launchQuest({ mode: "boss_quest" })}
+                className="inline-flex items-center gap-xs px-lg py-xs rounded-full bg-berry text-on-berry border border-acid-yellow/35 font-label text-label-md hover:bg-berry-soft pill-interactive shadow-[0_6px_18px_rgba(150,41,28,0.45)]"
+              >
+                <span className="w-2 h-2 rounded-full bg-on-berry animate-pulse" />
+                <span>Start Boss Quest</span>
+              </button>
+            </div>
+
+            {/* Center Title + Mascot Hero Companion */}
+            <div className="relative z-10 flex items-center justify-between gap-lg my-auto py-md lg:py-lg">
+              <div className="max-w-md">
+                <span className="font-label text-label-md text-acid-yellow uppercase tracking-wider">
+                  Featured Arena
+                </span>
+                <h1 className="font-headline text-headline-md lg:text-headline-lg text-on-matte-black mt-xs text-balance">
+                  Arena 01: TOEIC Listening &amp; Reading
+                </h1>
+                <p className="text-body-sm text-dark-muted mt-xs lg:mt-sm">
+                  Adaptive questions • Audio &amp; passage drills synced to
+                  mobile with live Mascot coaching.
+                </p>
+              </div>
+
+              {/* Hero Inline Mascot Stage */}
+              <div className="hidden sm:flex flex-col items-center gap-xs shrink-0 pr-sm">
+                <MascotAvatar size="lg" />
+                <button
+                  type="button"
+                  onClick={() => setShowSheetModal(true)}
+                  className="px-md py-0.5 rounded-full bg-canvas-bg/75 backdrop-blur-md border border-acid-yellow/35 text-acid-yellow font-label text-label-sm pill-interactive"
+                >
+                  แตะเพื่อขอกำลังใจ / เปลี่ยนตัว
+                </button>
+              </div>
+            </div>
+
+            {/* Bottom Quick-Mode Icons & Berry Arrow CTA */}
+            <div className="relative z-10 flex items-center justify-between">
+              <div className="flex items-center gap-sm">
+                <button
+                  type="button"
+                  onClick={() => launchQuest({ skill: "listening" })}
+                  onMouseEnter={() =>
+                    reactMascot("thinking", SKILL_HOVER_PROMPTS.listening)
+                  }
+                  className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/15 hover:bg-berry hover:border-acid-yellow/50 flex items-center justify-center text-on-matte-black pill-interactive"
+                  title="Practice Listening"
+                >
+                  <span className="material-symbols-outlined text-title-md">
+                    headphones
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => launchQuest({ skill: "reading" })}
+                  onMouseEnter={() =>
+                    reactMascot("thinking", SKILL_HOVER_PROMPTS.reading)
+                  }
+                  className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/15 hover:bg-berry hover:border-acid-yellow/50 flex items-center justify-center text-on-matte-black pill-interactive"
+                  title="Practice Reading"
+                >
+                  <span className="material-symbols-outlined text-title-md">
+                    menu_book
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => launchQuest({ skill: "grammar" })}
+                  onMouseEnter={() =>
+                    reactMascot("thinking", SKILL_HOVER_PROMPTS.grammar)
+                  }
+                  className="w-10 h-10 rounded-full bg-white/15 backdrop-blur-md border border-white/15 hover:bg-berry hover:border-acid-yellow/50 flex items-center justify-center text-on-matte-black pill-interactive"
+                  title="Practice Grammar"
+                >
+                  <span className="material-symbols-outlined text-title-md">
+                    spellcheck
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => triggerExamTip(skillFilter)}
+                  className="hidden md:inline-flex items-center gap-1 px-md py-xs rounded-full bg-white/10 backdrop-blur-md border border-white/15 hover:border-acid-yellow/50 text-acid-yellow font-label text-label-sm pill-interactive"
+                >
+                  <span className="material-symbols-outlined icon-filled text-body-md">
+                    lightbulb
+                  </span>
+                  <span>ขอทริคก่อนเข้าด่าน</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                disabled={startingQuest}
+                onClick={() => launchQuest({ mode: "boss_quest" })}
+                aria-label="Enter Arena 01"
+                className="w-11 h-11 lg:w-12 lg:h-12 rounded-full bg-berry text-on-berry border border-acid-yellow/40 flex items-center justify-center hover:bg-berry-soft shadow-[0_6px_18px_rgba(150,41,28,0.45)] pill-interactive"
+              >
+                <span className="material-symbols-outlined text-headline-md">
+                  arrow_forward
+                </span>
+              </button>
+            </div>
+          </article>
+
           {/* 4. Desktop Bottom-Left Card: Study Mode */}
-          <article className="hidden lg:flex lg:order-4 lg:col-span-6 bg-card-surface text-on-card-surface rounded-2xl p-2xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex-col justify-between gap-lg">
+          <article className="hidden lg:flex lg:order-4 lg:col-span-6 bg-card-surface border border-outline-subtle/70 text-on-card-surface rounded-2xl p-2xl shadow-[0_10px_28px_rgba(0,0,0,0.22)] flex-col justify-between gap-lg bento-card-hover">
             <div className="flex items-center justify-between">
               <h2 className="font-title text-title-lg">Study Mode</h2>
-              <span className="text-label-md font-label text-text-secondary capitalize">
+              <span className="text-label-md font-label text-acid-yellow capitalize">
                 {selectedMode.replace("_", " ")}
               </span>
             </div>
@@ -593,21 +715,23 @@ export default function HomePage() {
                   <button
                     key={m.id}
                     type="button"
+                    onMouseEnter={() => reactMascot("idle", m.speech)}
                     onClick={() => {
                       setSelectedMode(m.id);
+                      reactMascot("happy", m.speech);
                       if (m.id === "custom") setShowCustomModal((v) => !v);
                     }}
-                    className="flex flex-col items-center gap-xs group"
+                    className="flex flex-col items-center gap-xs group pill-interactive"
                   >
                     <span
                       className={
                         active
-                          ? "w-12 h-12 rounded-full bg-matte-black text-acid-yellow flex items-center justify-center transition-colors duration-state-change"
-                          : "w-12 h-12 rounded-full bg-canvas-bg text-on-card-surface group-hover:bg-neutral-subtle flex items-center justify-center transition-colors duration-state-change"
+                          ? "w-12 h-12 rounded-full bg-matte-black text-acid-yellow border border-acid-yellow/50 shadow-[0_6px_16px_rgba(24,79,97,0.5)] flex items-center justify-center transition-all duration-state-change"
+                          : "w-12 h-12 rounded-full bg-canvas-bg border border-outline-subtle text-on-card-surface group-hover:bg-neutral-subtle group-hover:border-slate-mid flex items-center justify-center transition-all duration-state-change"
                       }
                     >
                       <span
-                        className={`material-symbols-outlined text-title-lg ${
+                        className={`material-symbols-outlined text-title-lg transition-transform duration-200 group-hover:scale-110 ${
                           active ? "icon-filled" : ""
                         }`}
                       >
@@ -628,12 +752,26 @@ export default function HomePage() {
           </article>
 
           {/* 5. Bottom-Middle Card: Quick Start (Daily Quest + Weakest Skill 1-Click Drill!) */}
-          <article className="order-3 lg:order-5 lg:col-span-6 bg-card-surface text-on-card-surface rounded-2xl p-xl lg:p-2xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col justify-between gap-md">
-            <h2 className="font-title text-title-lg">Quick Start</h2>
+          <article className="order-3 lg:order-5 lg:col-span-6 bg-card-surface border border-outline-subtle/70 text-on-card-surface rounded-2xl p-xl lg:p-2xl shadow-[0_10px_28px_rgba(0,0,0,0.22)] flex flex-col justify-between gap-md bento-card-hover">
+            <div className="flex items-center justify-between">
+              <h2 className="font-title text-title-lg">Quick Start</h2>
+              <span className="text-label-sm font-label text-text-secondary">
+                1-Click Drill
+              </span>
+            </div>
             <div className="flex flex-col gap-sm">
-              <div className="flex items-center justify-between gap-md p-sm pl-lg rounded-full bg-canvas-bg">
+              <div
+                onMouseEnter={() =>
+                  reactMascot(
+                    "happy",
+                    "Daily Quest รวม 10 ข้อครบทุกทักษะ เก็บ +150 XP รักษาไฟ Streak!"
+                  )
+                }
+                onClick={() => launchQuest({ mode: "daily_quest" })}
+                className="cursor-pointer group flex items-center justify-between gap-md p-sm pl-lg rounded-full bg-canvas-bg border border-outline-subtle/60 hover:border-slate-mid transition-all"
+              >
                 <div>
-                  <p className="font-label text-label-lg text-on-card-surface">
+                  <p className="font-label text-label-lg text-on-card-surface group-hover:text-acid-yellow transition-colors">
                     Daily Quest
                   </p>
                   <p className="text-label-md text-text-secondary">
@@ -643,9 +781,8 @@ export default function HomePage() {
                 <button
                   type="button"
                   disabled={startingQuest}
-                  onClick={() => launchQuest({ mode: "daily_quest" })}
                   aria-label="Start Daily Quest"
-                  className="w-10 h-10 rounded-full bg-matte-black text-on-matte-black flex items-center justify-center shrink-0 hover:opacity-90 transition-opacity duration-state-change"
+                  className="w-10 h-10 rounded-full bg-matte-black text-on-matte-black group-hover:bg-berry flex items-center justify-center shrink-0 pill-interactive"
                 >
                   <span className="material-symbols-outlined icon-filled text-title-md">
                     play_arrow
@@ -653,9 +790,22 @@ export default function HomePage() {
                 </button>
               </div>
 
-              <div className="flex items-center justify-between gap-md p-sm pl-lg rounded-full bg-canvas-bg">
+              <div
+                onMouseEnter={() =>
+                  reactMascot(
+                    "encourage",
+                    `จุดที่ควรเสริมตอนนี้คือ ${
+                      hub?.weakest?.label ?? "Writing & Clauses"
+                    } (${
+                      hub?.weakest?.accuracy ?? 58
+                    }%) มาซ้อมเจาะจุดอ่อนกับพี่หมีกัน!`
+                  )
+                }
+                onClick={() => launchQuest({ mode: "weakness_drill" })}
+                className="cursor-pointer group flex items-center justify-between gap-md p-sm pl-lg rounded-full bg-canvas-bg border border-outline-subtle/60 hover:border-berry-soft transition-all"
+              >
                 <div>
-                  <p className="font-label text-label-lg text-on-card-surface">
+                  <p className="font-label text-label-lg text-on-card-surface group-hover:text-acid-yellow transition-colors">
                     Weakest Skill
                   </p>
                   <p className="text-label-md text-text-secondary tabular-nums">
@@ -666,10 +816,9 @@ export default function HomePage() {
                 <button
                   type="button"
                   disabled={startingQuest}
-                  onClick={() => launchQuest({ mode: "weakness_drill" })}
                   aria-label="Practice Weakest Skill"
                   title="1-Click Weakness Repair Drill"
-                  className="w-10 h-10 rounded-full bg-matte-black text-acid-yellow flex items-center justify-center shrink-0 hover:opacity-90 transition-opacity duration-state-change"
+                  className="w-10 h-10 rounded-full bg-berry text-on-berry flex items-center justify-center shrink-0 pill-interactive shadow-[0_4px_12px_rgba(150,41,28,0.4)]"
                 >
                   <span className="material-symbols-outlined icon-filled text-title-md">
                     play_arrow
@@ -681,7 +830,7 @@ export default function HomePage() {
         </div>
 
         {/* 6. Right Column: Exam Modules (5 cols on Desktop) */}
-        <section className="lg:col-span-5 bg-transparent lg:bg-card-surface text-on-card-surface rounded-2xl lg:p-2xl lg:shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col gap-md lg:gap-xl">
+        <section className="lg:col-span-5 bg-transparent lg:bg-card-surface lg:border lg:border-outline-subtle/70 text-on-card-surface rounded-2xl lg:p-2xl lg:shadow-[0_10px_28px_rgba(0,0,0,0.22)] flex flex-col gap-md lg:gap-xl">
           <div className="flex items-center justify-between">
             <h2 className="font-title text-title-lg">Exam Modules</h2>
             <span className="font-label text-label-md text-text-secondary tabular-nums">
@@ -709,11 +858,16 @@ export default function HomePage() {
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setSkillFilter(tab.id)}
+                  onClick={() => {
+                    setSkillFilter(tab.id);
+                    if (tab.id !== "all" && SKILL_HOVER_PROMPTS[tab.id]) {
+                      reactMascot("thinking", SKILL_HOVER_PROMPTS[tab.id]);
+                    }
+                  }}
                   className={
                     active
-                      ? "px-lg py-xs rounded-full bg-matte-black text-on-matte-black font-label text-label-md transition-colors duration-state-change"
-                      : "px-lg py-xs rounded-full bg-card-surface border border-outline-subtle text-text-secondary hover:text-on-card-surface font-label text-label-md transition-colors duration-state-change"
+                      ? "px-lg py-xs rounded-full bg-matte-black text-on-matte-black border border-acid-yellow/40 font-label text-label-md pill-interactive"
+                      : "px-lg py-xs rounded-full bg-card-surface border border-outline-subtle text-text-secondary hover:text-on-card-surface hover:border-slate-mid font-label text-label-md pill-interactive"
                   }
                 >
                   {tab.label}
@@ -730,10 +884,19 @@ export default function HomePage() {
                 <article
                   key={mod.id}
                   onClick={() => launchQuest({ module_id: mod.id })}
+                  onMouseEnter={() =>
+                    reactMascot(
+                      isDark ? "happy" : "thinking",
+                      `${mod.title} (${mod.mastery_pct}% Mastery) — ${
+                        SKILL_HOVER_PROMPTS[mod.skill] ||
+                        "คลิกเพื่อเข้าซ้อมด่านนี้ได้เลย!"
+                      }`
+                    )
+                  }
                   className={
                     isDark
-                      ? "cursor-pointer bg-gradient-to-br from-olive-dark-start to-olive-dark-end text-on-matte-black rounded-xl p-lg lg:p-xl flex flex-col justify-between gap-lg hover:scale-[1.01] transition-transform duration-state-change"
-                      : "cursor-pointer bg-card-surface lg:bg-canvas-bg text-on-card-surface rounded-xl p-lg lg:p-xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] lg:shadow-none flex flex-col justify-between gap-lg hover:bg-neutral-subtle/60 transition-colors duration-state-change"
+                      ? "cursor-pointer group bg-gradient-to-br from-olive-dark-start to-olive-dark-end border border-slate-mid/45 hover:border-acid-yellow/65 text-on-matte-black rounded-xl p-lg lg:p-xl flex flex-col justify-between gap-lg bento-card-hover sheen-hover"
+                      : "cursor-pointer group bg-card-surface lg:bg-canvas-bg border border-outline-subtle/70 hover:border-slate-mid text-on-card-surface rounded-xl p-lg lg:p-xl flex flex-col justify-between gap-lg bento-card-hover"
                   }
                 >
                   <div className="flex items-start justify-between gap-sm">
@@ -741,7 +904,7 @@ export default function HomePage() {
                       className={
                         isDark
                           ? "px-sm py-xs rounded-full bg-white/10 font-label text-label-md text-acid-yellow capitalize"
-                          : "px-sm py-xs rounded-full bg-canvas-bg lg:bg-card-surface font-label text-label-md text-text-secondary capitalize"
+                          : "px-sm py-xs rounded-full bg-canvas-bg lg:bg-card-surface font-label text-label-md text-text-secondary group-hover:text-acid-yellow transition-colors capitalize"
                       }
                     >
                       {mod.skill}
@@ -751,8 +914,8 @@ export default function HomePage() {
                       aria-label={`Play ${mod.title}`}
                       className={
                         isDark
-                          ? "w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-acid-yellow text-on-acid-yellow flex items-center justify-center shadow-[0_0_16px_rgba(232,241,88,0.4)] shrink-0"
-                          : "w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-neutral-subtle text-on-card-surface flex items-center justify-center shrink-0 hover:bg-outline-subtle"
+                          ? "w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-berry text-on-berry flex items-center justify-center shadow-[0_0_16px_rgba(252,232,184,0.32)] shrink-0 group-hover:scale-110 transition-transform"
+                          : "w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-neutral-subtle text-on-card-surface group-hover:bg-berry group-hover:text-on-berry flex items-center justify-center shrink-0 group-hover:scale-110 transition-all"
                       }
                     >
                       <span className="material-symbols-outlined icon-filled text-title-md">
@@ -761,7 +924,9 @@ export default function HomePage() {
                     </button>
                   </div>
                   <div>
-                    <h3 className="font-title text-title-md">{mod.title}</h3>
+                    <h3 className="font-title text-title-md group-hover:text-acid-yellow transition-colors">
+                      {mod.title}
+                    </h3>
                     <p
                       className={`text-label-md lg:text-body-sm mt-xs tabular-nums ${
                         isDark ? "text-dark-muted" : "text-text-secondary"

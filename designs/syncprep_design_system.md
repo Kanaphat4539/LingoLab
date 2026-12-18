@@ -9,35 +9,39 @@ SyncPrep is a responsive, gamified English exam preparation platform built for u
 
 ## Colors
 
-The palette balances crisp neutral surfaces with high-energy Acid Yellow highlights and Deep Matte Black contrast cards for active quests, timers, and gameplay focus.
+The palette replaces the white base with a rich dark **Night** (`#191C20`) canvas and elevated dark surfaces (`#22262C`), layered with **Holly** (`#184F61`), **Wish** (`#5B8498`), **Reindeer** (`#B7A596`), and **Christmas** (`#96291C`) from the reference palette.
 
-- **Canvas & Surfaces:** Soft Off-White (`#F5F6F8`) forms the quiet Bento backdrop while Pure White (`#FFFFFF`) elevates individual cards.
-- **Primary Accent:** Vibrant Acid Yellow (`#E8F158`) and Soft Yellow (`#F4F98B`) drive active states, hero gradients, streak pills, and primary CTAs, always paired with Charcoal Black (`#141517`) text.
-- **Contrast & Active Modules:** Deep Matte Black (`#141517`) and Dark Olive-Black (`#1C1E17` to `#2B2E1E`) anchor active exam modules, gameplay cards, and primary dark pill buttons.
-- **Status:** Sync Green (`#22C55E`) signals live desktop-mobile synchronization and mastery gains; Error Red (`#EF4444`) signals HP loss and incorrect answers.
+- **Canvas & Surfaces:** Deep Midnight Charcoal (`#191C20`) forms the primary canvas, while elevated slate-charcoal (`#22262C`) and Deep Petrol Teal (`#184F61`) distinguish Bento cards and active modules.
+- **Warm Taupe & Steel Blue Accents:** Reindeer (`#B7A596`) and Wish (`#5B8498`) style highlight cards, secondary text, and data visualizations.
+- **Crimson CTA:** Christmas (`#96291C`) drives primary CTAs, active navigation circles, streak pills, and active play triggers, paired with crisp White (`#FFFFFF`) text.
 
 ```yaml
 colors:
-  acid-yellow: "#E8F158"
-  acid-yellow-soft: "#F4F98B"
-  on-acid-yellow: "#141517"
-  matte-black: "#141517"
+  acid-yellow: "#FCE8B8"
+  acid-yellow-soft: "#FFF6DE"
+  on-acid-yellow: "#191C20"
+  berry: "#96291C"
+  berry-soft: "#AD3324"
+  on-berry: "#FFFFFF"
+  slate-mid: "#5B8498"
+  slate-deep: "#184F61"
+  matte-black: "#184F61"
   on-matte-black: "#FFFFFF"
-  olive-dark-start: "#1C1E17"
-  olive-dark-end: "#2B2E1E"
-  canvas-bg: "#F5F6F8"
-  card-surface: "#FFFFFF"
-  on-card-surface: "#141517"
-  text-secondary: "#666A73"
-  dark-muted: "#A1A5AE"
-  neutral-subtle: "#EBEDF0"
-  outline-subtle: "#E2E4E9"
+  olive-dark-start: "#184F61"
+  olive-dark-end: "#273842"
+  canvas-bg: "#191C20"
+  card-surface: "#22262C"
+  on-card-surface: "#F3F4F6"
+  text-secondary: "#B7A596"
+  dark-muted: "#C9D4DC"
+  neutral-subtle: "#2D343D"
+  outline-subtle: "#36404A"
   sync-green: "#22C55E"
-  sync-green-tint: "#DCFCE7"
-  on-sync-green-tint: "#166534"
-  error-red: "#EF4444"
-  error-tint: "#FEE2E2"
-  on-error-tint: "#991B1B"
+  sync-green-tint: "#133824"
+  on-sync-green-tint: "#86EFAC"
+  error-red: "#96291C"
+  error-tint: "#3D1512"
+  on-error-tint: "#FCA5A5"
 ```
 
 ## Typography

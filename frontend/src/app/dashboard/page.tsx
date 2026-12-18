@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { useSync } from "@/context/SyncContext";
+import { useMascot } from "@/context/MascotContext";
+import { MascotAvatar } from "@/components/MascotCompanion";
 import { apiFetch, UserProfile } from "@/lib/api";
 import {
   detectDeviceType,
@@ -54,9 +56,11 @@ interface DashboardPayload {
 export default function DashboardPage() {
   const router = useRouter();
   const { user, wsConnected, loadingAuth } = useSync();
+  const { reactMascot, triggerCheer } = useMascot();
 
   const [data, setData] = useState<DashboardPayload | null>(null);
   const [startingDrill, setStartingDrill] = useState(false);
+  const [hoveredDay, setHoveredDay] = useState<string | null>(null);
 
   useEffect(() => {
     if (!loadingAuth && !window.localStorage.getItem("lingolab_token")) {
@@ -82,6 +86,13 @@ export default function DashboardPage() {
   ) => {
     if (startingDrill) return;
     setStartingDrill(true);
+    reactMascot(
+      "happy",
+      mode === "mock_test"
+        ? "เปิดสนามสอบจำลอง Exit Exam Mock Test (12 ข้อ) ลุยเลย!"
+        : "ไปซ้อมเจาะจุดอ่อนอัปคะแนนให้พุ่งกันเลย!",
+      { burst: true }
+    );
     try {
       const res = await apiFetch<{ session: { id: string } }>(
         "/api/sessions/start",
@@ -122,7 +133,7 @@ export default function DashboardPage() {
   const minSkillPct = Math.min(...skillEntries.map((s) => s.pct));
 
   return (
-    <AppShell>
+    <AppShell skillContext={data?.weakest?.skill ?? "writing"}>
       {/* Top Bar */}
       <header className="flex items-center justify-between gap-xl">
         <div>
@@ -145,7 +156,7 @@ export default function DashboardPage() {
         <div className="flex items-center gap-md">
           <span
             role="status"
-            className="hidden lg:inline-flex items-center gap-xs px-md py-xs rounded-full bg-sync-green-tint text-on-sync-green-tint font-label"
+            className="hidden lg:inline-flex items-center gap-xs px-md py-xs rounded-full bg-sync-green-tint border border-sync-green/30 text-on-sync-green-tint font-label"
           >
             <span
               className={`w-2 h-2 rounded-full bg-sync-green ${
@@ -155,23 +166,24 @@ export default function DashboardPage() {
             <span className="text-label-md">Live Sync Active</span>
           </span>
 
-          <span className="hidden sm:inline-flex items-center gap-xs px-lg py-sm rounded-full bg-acid-yellow text-on-acid-yellow font-label">
-            <span className="material-symbols-outlined icon-filled text-title-md">
+          <button
+            type="button"
+            onClick={triggerCheer}
+            className="hidden sm:inline-flex items-center gap-xs px-lg py-sm rounded-full bg-acid-yellow text-on-acid-yellow font-label pill-interactive"
+          >
+            <span className="material-symbols-outlined icon-filled text-title-md text-berry">
               local_fire_department
             </span>
             <span className="text-label-md tabular-nums">
               {liveUser?.daily_streak ?? 7} Days
             </span>
-          </span>
+          </button>
 
           <div className="flex items-center gap-sm pl-xs pr-xs lg:pr-md py-xs rounded-full bg-card-surface border border-outline-subtle">
             <img
-              src={
-                liveUser?.avatar_url ||
-                "https://api.dicebear.com/9.x/notionists/svg?seed=AlexChen&backgroundColor=e8f158"
-              }
+              src="/images/avatar_1.png"
               alt={liveUser?.display_name || "Alex"}
-              className="w-8 h-8 rounded-full object-cover bg-acid-yellow"
+              className="w-8 h-8 rounded-full object-cover"
             />
             <span className="hidden lg:inline font-label text-label-md text-on-card-surface">
               {liveUser?.short_name || "Alex"}
@@ -184,13 +196,23 @@ export default function DashboardPage() {
       </header>
 
       <main className="flex flex-col gap-lg lg:gap-xl">
-        {/* Top Row: 3 Metric Bento Cards (Swipeable horizontal on Mobile, 12-col grid on Desktop) */}
+        {/* Top Row: 3 Metric Bento Cards */}
         <section
           aria-label="Key Sync and Score Metrics"
           className="flex lg:grid lg:grid-cols-12 gap-md lg:gap-xl overflow-x-auto no-scrollbar snap-x pb-xs lg:pb-0 items-stretch"
         >
-          {/* 1. Yellow Gradient Card: Total Synced Time */}
-          <article className="min-w-[275px] lg:min-w-0 snap-start lg:col-span-4 bg-gradient-to-br from-acid-yellow-soft to-acid-yellow text-on-acid-yellow rounded-2xl p-xl lg:p-2xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col justify-between gap-md lg:gap-lg">
+          {/* 1. Warm Cream-Gold Gradient Card: Total Synced Time */}
+          <article
+            onMouseEnter={() =>
+              reactMascot(
+                "happy",
+                `สะสมเวลาเรียนรวม ${formatHoursMinutes(
+                  totalSec
+                )} แล้ว! ซิงก์ไร้รอยต่อทั้ง Desktop และ Mobile เลย!`
+              )
+            }
+            className="min-w-[275px] lg:min-w-0 snap-start lg:col-span-4 bg-gradient-to-br from-acid-yellow-soft to-acid-yellow text-on-acid-yellow rounded-2xl p-xl lg:p-2xl shadow-[0_10px_28px_rgba(0,0,0,0.24)] flex flex-col justify-between gap-md lg:gap-lg bento-card-hover sheen-hover"
+          >
             <div className="flex items-center justify-between">
               <h2 className="font-title text-title-md lg:text-title-lg">
                 Total Synced Time
@@ -220,8 +242,18 @@ export default function DashboardPage() {
             </div>
           </article>
 
-          {/* 2. White Card: Estimated TOEIC Score */}
-          <article className="min-w-[265px] lg:min-w-0 snap-start lg:col-span-4 bg-card-surface text-on-card-surface rounded-2xl p-xl lg:p-2xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col justify-between gap-md">
+          {/* 2. Dark Slate Card: Estimated TOEIC Score */}
+          <article
+            onMouseEnter={() =>
+              reactMascot(
+                "happy",
+                `คะแนน TOEIC คาดการณ์อยู่ที่ ${
+                  data?.estimated_toeic ?? 765
+                } / 990 (+${data?.toeic_delta ?? 45} pts) ทะลุเป้า 750+ แล้ว!`
+              )
+            }
+            className="min-w-[265px] lg:min-w-0 snap-start lg:col-span-4 bg-card-surface border border-outline-subtle/70 text-on-card-surface rounded-2xl p-xl lg:p-2xl shadow-[0_10px_28px_rgba(0,0,0,0.24)] flex flex-col justify-between gap-md bento-card-hover"
+          >
             <div className="flex items-center justify-between">
               <h2 className="font-title text-title-md lg:text-title-lg">
                 Estimated TOEIC Score
@@ -245,7 +277,7 @@ export default function DashboardPage() {
                     : `Target goal: ${liveUser?.target_toeic ?? 750}+ in progress`}
                 </p>
               </div>
-              {/* Yellow & Black Arc Gauge */}
+              {/* Wish Steel & Berry Crimson Arc Gauge */}
               <svg
                 className="hidden sm:block w-28 h-20 shrink-0"
                 viewBox="0 0 120 76"
@@ -254,21 +286,21 @@ export default function DashboardPage() {
                 <path
                   d="M14 66 A 46 46 0 0 1 106 66"
                   fill="none"
-                  stroke="#EBEDF0"
+                  stroke="#2D343D"
                   strokeWidth="12"
                   strokeLinecap="round"
                 />
                 <path
                   d="M14 66 A 46 46 0 0 1 94 34"
                   fill="none"
-                  stroke="#141517"
+                  stroke="#5B8498"
                   strokeWidth="12"
                   strokeLinecap="round"
                 />
                 <path
                   d="M60 20 A 46 46 0 0 1 94 34"
                   fill="none"
-                  stroke="#E8F158"
+                  stroke="#96291C"
                   strokeWidth="12"
                   strokeLinecap="round"
                 />
@@ -276,7 +308,7 @@ export default function DashboardPage() {
                   x="60"
                   y="64"
                   textAnchor="middle"
-                  fill="#141517"
+                  fill="#F3F4F6"
                   fontFamily="Plus Jakarta Sans"
                   fontWeight="700"
                   fontSize="14"
@@ -287,9 +319,26 @@ export default function DashboardPage() {
             </div>
           </article>
 
-          {/* 3. Matte Black Card: Exit Exam Readiness */}
-          <article className="min-w-[265px] lg:min-w-0 snap-start lg:col-span-4 bg-matte-black text-on-matte-black rounded-2xl p-xl lg:p-2xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col justify-between gap-md lg:gap-lg">
-            <div className="flex items-center justify-between">
+          {/* 3. Holly Petrol Card with Snowy Backdrop: Exit Exam Readiness */}
+          <article
+            onMouseEnter={() =>
+              reactMascot(
+                "encourage",
+                `ความพร้อมสอบ Exit Exam อยู่ที่ ${
+                  data?.exit_readiness ?? 84
+                }% เกินเกณฑ์ B2 (70%) แล้ว ลองกดลูกศรทำ Mock Test ทดสอบได้เลย!`
+              )
+            }
+            className="min-w-[265px] lg:min-w-0 snap-start lg:col-span-4 bg-matte-black border border-slate-mid/40 text-on-matte-black rounded-2xl p-xl lg:p-2xl shadow-[0_10px_28px_rgba(0,0,0,0.24)] relative overflow-hidden flex flex-col justify-between gap-md lg:gap-lg bento-card-hover sheen-hover"
+          >
+            <img
+              src="/images/winter-hero.png"
+              alt="Snowy mountain sunrise backdrop"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-25 pointer-events-none"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-matte-black/95 via-matte-black/80 to-matte-black/70 pointer-events-none" />
+
+            <div className="relative z-10 flex items-center justify-between">
               <h2 className="font-title text-title-md lg:text-title-lg">
                 Exit Exam Readiness
               </h2>
@@ -303,10 +352,10 @@ export default function DashboardPage() {
                 {data?.ready_to_pass ?? true ? "Ready to Pass" : "Keep Training"}
               </span>
             </div>
-            <div className="flex items-end justify-between">
+            <div className="relative z-10 flex items-end justify-between">
               <div>
                 <p className="font-metric text-display-lg-mobile lg:text-display-lg text-acid-yellow tabular-nums">
-                  {data?.exit_readiness ?? 71}%
+                  {data?.exit_readiness ?? 84}%
                 </p>
                 <p className="text-body-sm text-dark-muted mt-xs">
                   University B2 threshold: {data?.exit_threshold ?? 70}%
@@ -318,7 +367,7 @@ export default function DashboardPage() {
                 onClick={() => startTargetedQuest("mock_test")}
                 aria-label="Take Exit Mock Test"
                 title="Take Exit Exam Mock Test"
-                className="w-11 h-11 lg:w-12 lg:h-12 rounded-full bg-acid-yellow text-on-acid-yellow flex items-center justify-center hover:bg-acid-yellow-soft transition-colors duration-state-change"
+                className="w-11 h-11 lg:w-12 lg:h-12 rounded-full bg-berry text-on-berry border border-acid-yellow/35 flex items-center justify-center hover:bg-berry-soft shadow-[0_6px_18px_rgba(150,41,28,0.45)] pill-interactive"
               >
                 <span className="material-symbols-outlined text-headline-md">
                   arrow_forward
@@ -331,19 +380,19 @@ export default function DashboardPage() {
         {/* Middle Row: Daily Study Activity (60%) + Skill Mastery (40%) */}
         <section className="grid grid-cols-1 lg:grid-cols-12 gap-lg lg:gap-xl items-stretch">
           {/* Left 60% (7 cols): Daily Study Activity */}
-          <article className="lg:col-span-7 bg-card-surface text-on-card-surface rounded-2xl p-xl lg:p-2xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col justify-between gap-lg lg:gap-xl">
+          <article className="lg:col-span-7 bg-card-surface border border-outline-subtle/70 text-on-card-surface rounded-2xl p-xl lg:p-2xl shadow-[0_10px_28px_rgba(0,0,0,0.22)] flex flex-col justify-between gap-lg lg:gap-xl bento-card-hover">
             <div className="flex flex-wrap items-center justify-between gap-sm">
               <div>
                 <h2 className="font-title text-title-md lg:text-title-lg">
                   Daily Study Activity
                 </h2>
                 <p className="text-body-sm text-text-secondary">
-                  Minutes logged per day (Mon–Sun)
+                  ชี้เมาส์ที่แต่ละแท่งวันเพื่อดูเวลาเรียนแยกตาม Desktop &amp; Mobile
                 </p>
               </div>
               <div className="flex items-center gap-md">
                 <span className="inline-flex items-center gap-xs text-label-md font-label text-on-card-surface">
-                  <span className="w-2.5 h-2.5 rounded-full bg-matte-black" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-matte-black border border-slate-mid" />
                   <span>Desktop</span>
                 </span>
                 <span className="inline-flex items-center gap-xs text-label-md font-label text-on-card-surface">
@@ -353,8 +402,8 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Clean 7-Day Stacked Bar Chart */}
-            <div className="grid grid-cols-7 gap-sm lg:gap-md items-end h-36 lg:h-44 pt-lg">
+            {/* Clean 7-Day Interactive Stacked Bar Chart */}
+            <div className="grid grid-cols-7 gap-sm lg:gap-md items-end h-40 lg:h-48 pt-xl">
               {(
                 data?.daily_activity ?? [
                   { day: "Mon", short: "M", desktop_min: 42, mobile_min: 35, is_today: false },
@@ -366,28 +415,52 @@ export default function DashboardPage() {
                   { day: "Sun", short: "S", desktop_min: 30, mobile_min: 18, is_today: false },
                 ]
               ).map((item) => {
-                const mobHeight = Math.max(16, Math.min(68, Math.round(item.mobile_min * 1.2)));
-                const deskHeight = Math.max(20, Math.min(82, Math.round(item.desktop_min * 1.25)));
+                const mobHeight = Math.max(
+                  16,
+                  Math.min(68, Math.round(item.mobile_min * 1.2))
+                );
+                const deskHeight = Math.max(
+                  20,
+                  Math.min(82, Math.round(item.desktop_min * 1.25))
+                );
+                const isHovered = hoveredDay === item.day;
+
                 return (
                   <div
                     key={item.day}
-                    title={`${item.day}: Desktop ${item.desktop_min}m + Mobile ${item.mobile_min}m`}
-                    className="flex flex-col items-center gap-xs lg:gap-sm h-full justify-end"
+                    onMouseEnter={() => {
+                      setHoveredDay(item.day);
+                      reactMascot(
+                        "happy",
+                        `วัน ${item.day}: เรียนบน Desktop ${
+                          item.desktop_min
+                        } นาที + Mobile ${item.mobile_min} นาที (รวม ${
+                          item.desktop_min + item.mobile_min
+                        } นาที)!`
+                      );
+                    }}
+                    onMouseLeave={() => setHoveredDay(null)}
+                    className="relative flex flex-col items-center gap-xs lg:gap-sm h-full justify-end group cursor-pointer"
                   >
-                    <div className="w-full max-w-[26px] lg:max-w-[36px] flex flex-col gap-xs items-center">
+                    {isHovered && (
+                      <span className="absolute -top-6 px-sm py-0.5 rounded-full bg-berry text-on-berry font-metric text-label-sm tabular-nums whitespace-nowrap shadow-md animate-bubble-pop">
+                        {item.desktop_min + item.mobile_min}m
+                      </span>
+                    )}
+                    <div className="w-full max-w-[26px] lg:max-w-[36px] flex flex-col gap-xs items-center transition-transform duration-200 group-hover:-translate-y-1.5 group-hover:scale-105">
                       <div
                         style={{ height: `${mobHeight}px` }}
-                        className="w-full rounded-t-sm bg-acid-yellow transition-all duration-surface-enter"
+                        className="w-full rounded-t-sm bg-acid-yellow group-hover:bg-acid-yellow-soft transition-all duration-surface-enter"
                       />
                       <div
                         style={{ height: `${deskHeight}px` }}
-                        className="w-full rounded-b-sm bg-matte-black transition-all duration-surface-enter"
+                        className="w-full rounded-b-sm bg-matte-black group-hover:bg-slate-mid transition-all duration-surface-enter"
                       />
                     </div>
                     <span
-                      className={`text-label-md font-label ${
-                        item.is_today
-                          ? "text-on-card-surface"
+                      className={`text-label-md font-label transition-colors ${
+                        item.is_today || isHovered
+                          ? "text-acid-yellow"
                           : "text-text-secondary"
                       }`}
                     >
@@ -400,8 +473,8 @@ export default function DashboardPage() {
             </div>
           </article>
 
-          {/* Right 40% (5 cols): Skill Mastery + 1-Click Fix Weakest */}
-          <article className="lg:col-span-5 bg-card-surface text-on-card-surface rounded-2xl p-xl lg:p-2xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col justify-between gap-lg">
+          {/* Right 40% (5 cols): Skill Mastery + 1-Click Fix Weakest + Mascot Coach */}
+          <article className="lg:col-span-5 bg-card-surface border border-outline-subtle/70 text-on-card-surface rounded-2xl p-xl lg:p-2xl shadow-[0_10px_28px_rgba(0,0,0,0.22)] flex flex-col justify-between gap-lg bento-card-hover">
             <div className="flex items-center justify-between gap-sm">
               <div>
                 <h2 className="font-title text-title-md lg:text-title-lg">
@@ -415,7 +488,7 @@ export default function DashboardPage() {
                 type="button"
                 disabled={startingDrill}
                 onClick={() => startTargetedQuest("weakness_drill")}
-                className="px-lg py-xs rounded-full bg-matte-black text-on-matte-black font-label text-label-md hover:opacity-90 transition-opacity duration-state-change shrink-0"
+                className="px-lg py-xs rounded-full bg-matte-black text-on-matte-black border border-acid-yellow/40 font-label text-label-md hover:bg-berry pill-interactive shrink-0"
               >
                 Fix Weakest
               </button>
@@ -425,9 +498,20 @@ export default function DashboardPage() {
               {skillEntries.map((sk) => {
                 const isLowest = sk.pct === minSkillPct;
                 return (
-                  <div key={sk.key} className="flex flex-col gap-xs">
+                  <div
+                    key={sk.key}
+                    onMouseEnter={() =>
+                      reactMascot(
+                        isLowest ? "encourage" : "happy",
+                        isLowest
+                          ? `${sk.label} ตอนนี้อยู่ที่ ${sk.pct}% กดปุ่ม Fix Weakest ด้านบนเพื่อซ้อมเจาะจุดอ่อนกับพี่หมีได้เลย!`
+                          : `${sk.label} แข็งแกร่งมาก (${sk.pct}%) รักษามาตรฐานนี้ไว้เลยนะ!`
+                      )
+                    }
+                    className="flex flex-col gap-xs group cursor-pointer"
+                  >
                     <div className="flex items-center justify-between">
-                      <span className="font-label text-label-md lg:text-label-lg">
+                      <span className="font-label text-label-md lg:text-label-lg group-hover:text-acid-yellow transition-colors">
                         {sk.label}
                       </span>
                       <span
@@ -442,7 +526,11 @@ export default function DashboardPage() {
                     </div>
                     <div className="w-full h-2.5 lg:h-3 rounded-full bg-canvas-bg overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-acid-yellow transition-all duration-surface-enter"
+                        className={`h-full rounded-full transition-all duration-surface-enter group-hover:brightness-125 ${
+                          isLowest
+                            ? "bg-gradient-to-r from-berry to-acid-yellow"
+                            : "bg-berry"
+                        }`}
                         style={{ width: `${sk.pct}%` }}
                       />
                     </div>
@@ -450,11 +538,24 @@ export default function DashboardPage() {
                 );
               })}
             </div>
+
+            {/* Inline Mascot Study Coach Nudge */}
+            <div className="rounded-xl bg-canvas-bg border border-outline-subtle/70 px-md py-sm flex items-center gap-md">
+              <MascotAvatar size="sm" showSecondaryInDuo={false} />
+              <p className="text-label-md text-text-secondary leading-snug">
+                <strong className="text-acid-yellow">คำแนะนำคู่หู:</strong>{" "}
+                อัปสกิล{" "}
+                <span className="text-on-card-surface">
+                  {data?.weakest?.label ?? "Writing & Clauses"}
+                </span>{" "}
+                อีกเพียง +12% จะดันคะแนนรวมทะลุ 800+ ได้ไวที่สุด!
+              </p>
+            </div>
           </article>
         </section>
 
         {/* Bottom Row: Recent Synced Sessions */}
-        <section className="bg-card-surface text-on-card-surface rounded-2xl p-xl lg:p-2xl shadow-[0_8px_24px_rgba(20,21,23,0.04)] flex flex-col gap-md lg:gap-lg">
+        <section className="bg-card-surface border border-outline-subtle/70 text-on-card-surface rounded-2xl p-xl lg:p-2xl shadow-[0_10px_28px_rgba(0,0,0,0.22)] flex flex-col gap-md lg:gap-lg">
           <div className="flex items-center justify-between">
             <h2 className="font-title text-title-md lg:text-title-lg">
               Recent Synced Sessions
@@ -469,10 +570,16 @@ export default function DashboardPage() {
               <div
                 key={sess.id}
                 onClick={() => router.push(`/result?session_id=${sess.id}`)}
-                className="cursor-pointer flex items-center justify-between gap-md p-md lg:p-lg rounded-xl bg-canvas-bg hover:bg-neutral-subtle/70 transition-colors duration-state-change"
+                onMouseEnter={() =>
+                  reactMascot(
+                    "idle",
+                    `คลิกเพื่อย้อนดูเฉลยของด่าน "${sess.title}" ที่ซิงก์จาก ${sess.device_type} ได้เลย!`
+                  )
+                }
+                className="cursor-pointer group flex items-center justify-between gap-md p-md lg:p-lg rounded-xl bg-canvas-bg border border-outline-subtle/60 hover:border-acid-yellow/50 bento-card-hover"
               >
                 <div className="flex items-center gap-sm lg:gap-md">
-                  <span className="w-10 h-10 rounded-full bg-card-surface text-on-card-surface flex items-center justify-center shrink-0">
+                  <span className="w-10 h-10 rounded-full bg-card-surface text-on-card-surface group-hover:bg-matte-black group-hover:text-acid-yellow flex items-center justify-center shrink-0 transition-colors">
                     <span className="material-symbols-outlined text-title-md">
                       {sess.device_type === "mobile"
                         ? "smartphone"
@@ -480,7 +587,7 @@ export default function DashboardPage() {
                     </span>
                   </span>
                   <div>
-                    <p className="font-label text-label-md lg:text-label-lg">
+                    <p className="font-label text-label-md lg:text-label-lg group-hover:text-acid-yellow transition-colors">
                       {sess.title}
                     </p>
                     <p className="text-label-md lg:text-body-sm text-text-secondary tabular-nums capitalize">

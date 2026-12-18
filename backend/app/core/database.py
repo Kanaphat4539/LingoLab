@@ -226,8 +226,8 @@ async def connect_to_database() -> None:
     try:
         client = AsyncIOMotorClient(
             settings.MONGO_URI,
-            serverSelectionTimeoutMS=2000,
-            connectTimeoutMS=2000,
+            serverSelectionTimeoutMS=5000,
+            connectTimeoutMS=5000,
         )
         await client.admin.command("ping")
         motor_db: AsyncIOMotorDatabase = client[settings.MONGO_DB_NAME]
