@@ -1,5 +1,7 @@
-.git/
 .vercel/
+docker-compose.yml
+frontend/Dockerfile
+backend/Dockerfile
 backend/.venv/
 backend/__pycache__/
 backend/**/__pycache__/
